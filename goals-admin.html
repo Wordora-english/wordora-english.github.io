@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hədəflər — Admin — Wordora</title>
+  <meta name="theme-color" content="#0e1f3d">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("wd_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <style>
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; }
+    .kpi { padding: 16px 18px; }
+    .kpi b { display: block; font-family: var(--display); font-size: 1.9rem; line-height: 1.1; }
+    .kpi span { color: var(--muted); font-size: .88rem; }
+    .gl { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .gl th { text-align: left; color: var(--muted); font-weight: 600; padding: 8px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    .gl td { padding: 10px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .gl td.r, .gl th.r { text-align: right; white-space: nowrap; }
+    .gl .sub { color: var(--muted); font-size: .8rem; }
+    .gl tr.none td { color: var(--muted); }
+    .wrap-x { overflow-x: auto; }
+    .pill { display: inline-block; padding: .1rem .5rem; border-radius: 99px; font-weight: 700; font-size: .82rem; }
+    .pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill.bad { background: var(--bad-bg); color: var(--bad); }
+    .pill.mid { background: var(--soft); }
+    .top { display: flex; flex-wrap: wrap; gap: 6px; }
+    .top span { background: var(--soft); border-radius: 99px; padding: .25rem .7rem; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="index.html"><img src="assets/img/logo-icon.png" alt=""><span>WORD<span class="ora">ORA</span></span></a>
+      <nav class="topbar-actions"><a class="btn btn-ghost btn-sm" href="admin.html">← Admin panel</a></nav>
+    </div>
+  </header>
+  <main class="container" id="app"><div class="spinner"></div></main>
+
+  <script type="module">
+    import { sb, configured, getMyProfile, esc, translateError, classLabel } from "./assets/js/app.js";
+    const app = document.getElementById("app");
+    const $ = (id) => document.getElementById(id);
+    const GR = { 1: "I", 2: "II", 3: "III", 4: "IV", 5: "V" };
+    const fmt = (n) => (n == null ? "—" : (Math.round(Number(n) * 10) / 10).toLocaleString("az"));
+    let rows = [], cls = "", only = "all";
+
+    function draw() {
+      const list = rows.filter((r) => (!cls || r.class_name === cls) && (only === "all" || (only === "has" ? r.has : !r.has)));
+      const has = rows.filter((r) => r.has);
+      const engOk = has.filter((r) => r.t_eng != null && r.eng?.last3 != null && Number(r.eng.last3) >= Number(r.t_eng)).length;
+      const uniCount = {};
+      has.filter((r) => r.uni).forEach((r) => { uniCount[r.uni] = (uniCount[r.uni] || 0) + 1; });
+      const topU = Object.entries(uniCount).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const classes = [...new Set(rows.map((r) => r.class_name))].sort((a, b) => Number(a) - Number(b));
+      app.innerHTML = `
+        <h1 style="margin-bottom:.2rem">🎯 Şagirdlərin hədəfləri</h1>
+        <p class="muted" style="margin-top:0">11-ci sinif: universitet, ixtisas və bal (700-dən). 9-cu sinif: buraxılış (300-dən). İngilis dili səviyyəsi — son 3 Wordora sınağının ortası.</p>
+        <div class="kpis">
+          <div class="card kpi"><b>${has.length} / ${rows.length}</b><span>hədəf qoyub</span></div>
+          <div class="card kpi"><b>${engOk}</b><span>ingilis dili hədəfinə çatıb</span></div>
+          <div class="card kpi"><b>${has.filter((r) => r.mode === "11" && r.uni).length}</b><span>universitet seçib</span></div>
+        </div>
+        ${topU.length ? `<div class="card" style="margin-bottom:12px"><b>🏛 Ən çox seçilən universitetlər</b><div class="top" style="margin-top:8px">${topU.map(([u, n]) => `<span>${esc(u)} · <b>${n}</b></span>`).join("")}</div></div>` : ""}
+        <div class="card">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <select id="f-cls"><option value="">Bütün siniflər</option>${classes.map((c) => `<option value="${esc(c)}" ${c === cls ? "selected" : ""}>${esc(classLabel(c))}</option>`).join("")}</select>
+            <select id="f-has"><option value="all">Hamısı</option><option value="has" ${only === "has" ? "selected" : ""}>Hədəf qoyanlar</option><option value="no" ${only === "no" ? "selected" : ""}>Hədəf qoymayanlar</option></select>
+          </div>
+          <div class="wrap-x"><table class="gl">
+            <tr><th>Şagird</th><th>Hədəf</th><th class="r">Ümumi</th><th class="r">Buraxılış</th><th class="r">İngilis: indi → hədəf</th></tr>
+            ${list.map((r) => {
+              if (!r.has) return `<tr class="none"><td>${esc(r.full_name)}<div class="sub">${esc(classLabel(r.class_name))}</div></td><td colspan="4">hələ hədəf qoymayıb</td></tr>`;
+              const now = r.eng?.last3 != null ? Number(r.eng.last3) : null, tg = r.t_eng != null ? Number(r.t_eng) : null;
+              const pill = now == null || tg == null ? "mid" : now >= tg ? "ok" : tg - now <= 10 ? "mid" : "bad";
+              const ps = r.pass_free ?? r.pass_paid;
+              return `<tr><td>${esc(r.full_name)}<div class="sub">${esc(classLabel(r.class_name))}</div></td>
+                <td>${r.mode === "11" && r.uni ? `<b>${esc(r.spec || "")}</b><div class="sub">${esc(r.uni)} · ${GR[r.grp] || ""} qrup${ps != null ? ` · keçid ${fmt(ps)}` : ""}</div>` : r.mode === "9" ? "Buraxılış imtahanı" : '<span class="sub">universitet seçilməyib</span>'}${r.note ? `<div class="sub">📝 ${esc(r.note)}</div>` : ""}</td>
+                <td class="r">${r.mode === "11" ? `${fmt(r.t_total)}<div class="sub">/ 700</div>` : "—"}</td>
+                <td class="r">${fmt(r.t_bur)}<div class="sub">/ 300</div></td>
+                <td class="r"><span class="pill ${pill}">${fmt(now)} → ${fmt(tg)}</span><div class="sub">${r.eng?.n ? `${r.eng.n} sınaq` : "sınaq yoxdur"}</div></td></tr>`;
+            }).join("") || '<tr><td colspan="5" class="muted">Heç kim yoxdur.</td></tr>'}
+          </table></div>
+        </div>`;
+      $("f-cls").onchange = (e) => { cls = e.target.value; draw(); };
+      $("f-has").onchange = (e) => { only = e.target.value; draw(); };
+    }
+
+    async function start() {
+      if (!configured) { app.innerHTML = '<div class="card empty">Sayt bazaya qoşulmayıb.</div>'; return; }
+      const me = await getMyProfile().catch(() => null);
+      if (!me) { location.href = "login.html"; return; }
+      if (me.role !== "admin") { location.href = "portal.html"; return; }
+      const { data, error } = await sb.rpc("admin_goals");
+      if (error) { app.innerHTML = `<div class="card empty">${esc(/admin_goals|function/i.test(error.message) ? "Hədəf bölməsi hələ quraşdırılmayıb (44-goals.sql)." : translateError(error))}</div>`; return; }
+      rows = data || []; draw();
+    }
+    start();
+  </script>
+</body>
+</html>

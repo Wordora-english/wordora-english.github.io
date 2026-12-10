@@ -555,6 +555,7 @@
         if (!error) { res = data; break; }
         await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
       }
+      if (res && window.parent !== window) { try { window.parent.postMessage({ wd: "exam-done" }, location.origin); } catch {} }   // dərsin içində açılıbsa
       if (!res) {
         if (navigator.onLine) reportError("Sınaq təhvil verilmədi (3 cəhd)", "", `sınaq: ${test?.title || ""}`);
         app.innerHTML = card(`<h1 style="font-size:1.3rem">İnternet problemi</h1><p class="muted">Cavabların avtomatik yadda saxlanılıb. İnternet qayıdanda səhifəni yenilə — sınaq avtomatik təhvil veriləcək.</p><button class="btn btn-primary" onclick="location.reload()">Yenilə</button>`);

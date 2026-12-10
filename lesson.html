@@ -97,6 +97,23 @@
       .grid { grid-template-columns: repeat(2, 1fr); }
       .r-time { display: none; }
     }
+    /* ---------- Dərsin içində sınaq ---------- */
+    .xm { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: #0d1020; }
+    .xm-h { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #3a32b5; color: #fff; font-size: .9rem; }
+    .xm-h b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .xm-h .cam { font-size: .75rem; opacity: .85; white-space: nowrap; }
+    .xm-h button { border: 0; border-radius: 10px; padding: .4rem .8rem; font-weight: 700; cursor: pointer; background: #fff; color: #2a2390; }
+    .xm-h button.done { background: #12925c; color: #fff; }
+    .xm iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+    .tile .xm-b { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font-size: .72rem; font-weight: 700; color: #fff; padding: .12rem .5rem; border-radius: 8px; display: none; white-space: nowrap; }
+    .tile.xon .xm-b { display: block; background: rgba(58, 50, 181, .9); }
+    .tile.xdone .xm-b { display: block; background: rgba(18, 146, 92, .9); }
+    .xpick { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(5, 8, 20, .7); padding: 16px; }
+    .xpick-b { width: min(520px, 100%); max-height: 80vh; overflow: auto; background: #161c35; color: #e8e9f6; border-radius: 18px; padding: 18px; }
+    .xpick-b h3 { margin: 0 0 4px; font-size: 1.1rem; }
+    .xpick-b .it { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; margin-top: 8px; padding: .7rem .9rem; border-radius: 12px; border: 1px solid #2c3358; background: #1c2240; color: inherit; cursor: pointer; font: inherit; }
+    .xpick-b .it:hover { background: #26245a; }
+    .xpick-b .it small { margin-left: auto; opacity: .7; white-space: nowrap; }
   </style>
 </head>
 <body class="room">
@@ -111,7 +128,8 @@
     const lessonId = new URLSearchParams(location.search).get("id");
     const myKey = `${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
     let info, ch, local = null, screenStream = null, iceServers, wakeLock = null, startedAt = Date.now(), facing = "user";
-    const st = { mic: true, cam: true, hand: false, screen: false, allow: false };
+    const st = { mic: true, cam: true, hand: false, screen: false, allow: false, test: null, exam: null };   // test: müəllimin açdığı sınaq · exam: şagirdin sınaq vəziyyəti (on / done)
+    let examId = null; const examClosed = new Set();
     const peers = new Map();   // key -> peer
     let people = {};           // key -> meta (presence)
     const chatMsgs = [];
@@ -121,7 +139,7 @@
     const awayAlerted = new Set(), byes = new Set(), seen = new Set();   // müəllim: hansı şagirdlər üçün artıq xəbərdarlıq çıxıb
     window.__wd = { peers, get people() { return people; }, get local() { return local; } };   // yoxlama üçün
 
-    const myMeta = () => ({ key: myKey, uid: info.uid, name: info.name, teacher: info.teacher, mic: st.mic && !!local?.getAudioTracks().length, cam: st.cam && !!local?.getVideoTracks().length, hand: st.hand, screen: st.screen, away: !!awayAt, allow: info.teacher && st.allow });
+    const myMeta = () => ({ key: myKey, uid: info.uid, name: info.name, teacher: info.teacher, mic: st.mic && !!local?.getAudioTracks().length, cam: st.cam && !!local?.getVideoTracks().length, hand: st.hand, screen: st.screen, away: !!awayAt, allow: info.teacher && st.allow, test: info.teacher ? st.test : null, exam: info.teacher ? null : st.exam });
     // Müəllim "çıxmağa icazə" veribsə (məs. uşaqlar PDF açsın) — xəbərdarlıq olmur
     const awayAllowed = () => (info.teacher ? st.allow : Object.values(people).some((m) => m.teacher && m.allow));
     const initial = (n) => (n || "?").trim().charAt(0).toUpperCase();
@@ -362,7 +380,7 @@
       if (!p.el) {
         p.el = document.createElement("div");
         p.el.className = "tile";
-        p.el.innerHTML = `<video autoplay playsinline muted></video><div class="av"><span></span></div><div class="nm"></div><div class="hand" title="Əli endir">✋</div><div class="warn">Bağlantı zəifdir…</div><div class="away-b">⚠️ Dərsdə deyil</div>`;
+        p.el.innerHTML = `<video autoplay playsinline muted></video><div class="av"><span></span></div><div class="nm"></div><div class="hand" title="Əli endir">✋</div><div class="warn">Bağlantı zəifdir…</div><div class="away-b">⚠️ Dərsdə deyil</div><div class="xm-b"></div>`;
         const v = p.el.querySelector("video");
         if (p.vstream) { v.srcObject = p.vstream; v.play().catch(() => {}); }
         p.el.querySelector(".hand").addEventListener("click", () => { if (info.teacher) send("ctl", { cmd: "lower", to: p.key, from: myKey }); });
@@ -381,6 +399,8 @@
       p.el.classList.toggle("hand", !!m.hand);
       p.el.classList.toggle("screen", !!m.screen);
       p.el.classList.toggle("bad", !!p.bad);
+      p.el.classList.toggle("xon", m.exam === "on"); p.el.classList.toggle("xdone", m.exam === "done");
+      p.el.querySelector(".xm-b").textContent = m.exam === "done" ? "✅ Təhvil verdi" : m.exam === "on" ? "📝 Sınaqda" : "";
       p.el.classList.toggle("away", !!m.away && !awayAllowed());
       return p.el;
     }
@@ -427,6 +447,7 @@
       if ($("b-hand")) $("b-hand").classList.toggle("on", st.hand);
       if ($("b-scr")) $("b-scr").classList.toggle("on", st.screen && !slides);
       if ($("b-file")) $("b-file").classList.toggle("on", !!slides);
+      if ($("b-test")) $("b-test").classList.toggle("on", !!st.test);
       if ($("b-allow")) { $("b-allow").classList.toggle("on", st.allow); $("b-allow").textContent = st.allow ? "🔓" : "🔒"; }
       if ($("perm")) $("perm").hidden = !awayAllowed();
     }
@@ -527,6 +548,7 @@
     // Şagird: dərs ekranından çıxanda (başqa proqram, Instagram, başqa sayt) müəllimə xəbər
     function goAway() {
       if (awayAt || left || info.teacher || awayAllowed()) return;
+      if (examId && !document.hidden && document.hasFocus()) return;   // sınaq dərsin içində açıqdır — dərsdədir
       awayAt = Date.now();
       send("away", { from: myKey, away: true });
       updateMe();
@@ -540,6 +562,79 @@
       updateMe();
       sb.rpc("video_away", { p_id: info.id, p_sec: sec }).then(() => {}, () => {});
       flash(`⚠️ Dərsdən çıxdığın müəllimə bildirildi (${fmtSec(sec)})`);
+    }
+
+    // ---------- 📝 Sınaq dərsin içində ----------
+    // Müəllim sınağı açır → şagirdlərdə sınaq bu səhifənin içində açılır. Görüntü və səs kəsilmir,
+    // "dərsdən çıxdı" xəbərdarlığı gəlmir; sınağın öz qoruması (tam ekran, başqa proqram) işləyir.
+    const teacherTest = () => Object.values(people).find((m) => m.teacher && m.test)?.test || null;
+    function syncExam(fromCtl) {
+      if (info.teacher) return;
+      const t = teacherTest();
+      if (t && t.id !== examId && !examClosed.has(t.id)) openExam(t);
+      if (!t && examId && fromCtl && st.exam !== "on") closeExam();
+      if (!t && examId && st.exam === "on") { const n = $("xm-note"); if (n) n.textContent = "Müəllim sınaq rejimini bitirdi — sınağı təhvil verib dərsə qayıt"; }
+    }
+    function openExam(t) {
+      closeExam(true);
+      examId = t.id; st.exam = "on";
+      if (st.mic) setMic(false);
+      const d = document.createElement("div"); d.className = "xm"; d.id = "xm";
+      d.innerHTML = `<div class="xm-h"><span>📝</span><b>${esc(t.title || "Sınaq")}</b><span class="cam" id="xm-note">🎥 Kamera açıqdır — müəllim səni görür</span><button id="xm-x" type="button">Dərsə qayıt</button></div>
+        <iframe src="test.html?id=${encodeURIComponent(t.id)}&dars=1" allow="fullscreen; camera; microphone" title="Sınaq"></iframe>`;
+      document.body.appendChild(d);
+      $("xm-x").onclick = () => {
+        const b = $("xm-x");
+        if (st.exam !== "done" && b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Sınaq bitməyib! Yenə bas"; setTimeout(() => { if ($("xm-x")) { b.dataset.sure = ""; b.textContent = "Dərsə qayıt"; } }, 4000); return; }
+        examClosed.add(examId); closeExam();
+      };
+      flash("📝 Müəllim sınağı açdı — uğurlar!");
+      updateMe();
+    }
+    function closeExam(silent) {
+      $("xm")?.remove();
+      if (!examId) return;
+      examId = null;
+      if (st.exam === "on") st.exam = null;
+      if (!silent) updateMe();
+      try { document.exitFullscreen?.(); } catch {}
+    }
+    addEventListener("message", (e) => {
+      if (e.origin !== location.origin || !e.data || e.data.wd !== "exam-done" || !examId) return;
+      st.exam = "done"; updateMe();
+      const b = $("xm-x"); if (b) { b.classList.add("done"); b.textContent = "✅ Dərsə qayıt"; }
+      const n = $("xm-note"); if (n) n.textContent = "Sınaq təhvil verildi";
+    });
+    async function pickTest() {
+      if (st.test) {   // açıq sınaq — bağla və ya nəticələrə bax
+        const box = document.createElement("div"); box.className = "xpick";
+        box.innerHTML = `<div class="xpick-b"><h3>📝 ${esc(st.test.title)}</h3><p class="small" style="opacity:.75;margin:0">Şagirdlərin plitəsində «📝 Sınaqda» / «✅ Təhvil verdi» yazılır.</p>
+          <button class="it" id="xp-r">📊 Nəticələri aç (yeni tabda)</button><button class="it" id="xp-e">⏹ Sınaq rejimini bitir</button><button class="it" id="xp-c">✕ Bağla</button></div>`;
+        document.body.appendChild(box);
+        box.onclick = (e) => { if (e.target === box) box.remove(); };
+        $("xp-c").onclick = () => box.remove();
+        $("xp-r").onclick = () => { open(`test-results.html?id=${encodeURIComponent(st.test.id)}`, "_blank"); box.remove(); };
+        $("xp-e").onclick = () => { st.test = null; send("ctl", { cmd: "test", id: null, from: myKey }); updateMe(); box.remove(); flash("⏹ Sınaq rejimi bitdi — təhvil verənlərin pəncərəsi bağlanır"); };
+        return;
+      }
+      const box = document.createElement("div"); box.className = "xpick";
+      box.innerHTML = '<div class="xpick-b"><h3>📝 Hansı sınaq?</h3><p class="small" style="opacity:.75;margin:0">Sınaq şagirdlərdə dərsin içində açılacaq — kamera və səs kəsilməyəcək, siz onları görəcəksiniz.</p><div id="xp-l"><div class="spinner" style="margin:20px auto"></div></div><button class="it" id="xp-c">✕ Bağla</button></div>';
+      document.body.appendChild(box);
+      box.onclick = (e) => { if (e.target === box) box.remove(); };
+      $("xp-c").onclick = () => box.remove();
+      const { data, error } = await sb.from("tests").select("id,title,starts_at,ends_at,duration_min,is_published").eq("is_published", true).order("created_at", { ascending: false }).limit(40);
+      const now = Date.now();
+      const list = (data || []).filter((t) => !(t.ends_at && new Date(t.ends_at).getTime() <= now));
+      $("xp-l").innerHTML = error ? `<p>${esc(translateError(error))}</p>` : list.length
+        ? list.map((t) => `<button class="it" data-id="${t.id}"><span>📝</span><span>${esc(t.title)}</span><small>${t.duration_min} dəq${t.starts_at && new Date(t.starts_at).getTime() > now ? " · hələ başlamayıb" : ""}</small></button>`).join("")
+        : '<p style="opacity:.75">Açıq sınaq yoxdur. Əvvəlcə Admin paneldə sınağı dərc edin (açıq olsun).</p>';
+      $("xp-l").querySelectorAll("[data-id]").forEach((b) => b.onclick = () => {
+        const t = list.find((x) => x.id === b.dataset.id);
+        st.test = { id: t.id, title: t.title };
+        send("ctl", { cmd: "test", id: t.id, title: t.title, from: myKey });
+        updateMe(); box.remove();
+        flash(`📝 «${t.title}» şagirdlərdə açıldı`); sysLog(`Sınaq açıldı: ${t.title}`, true);
+      });
     }
 
     function addChat(m) {
@@ -589,6 +684,7 @@
           ${canShare ? '<button class="cb" id="b-scr" title="Ekranı paylaş">🖥</button>' : ""}
           ${info.teacher ? '<button class="cb" id="b-file" title="PDF və ya şəkil göstər">📄</button><input type="file" id="f-file" accept="application/pdf,image/*" multiple hidden>' : ""}
           <button class="cb" id="b-chat" title="Chat">💬<span class="dot"></span></button>
+          ${info.teacher ? '<button class="cb" id="b-test" title="Sınağı dərsin içində aç — kamera açıq qalır">📝</button>' : ""}
           ${info.teacher ? '<button class="cb" id="b-muteall" title="Hamının səsini bağla">🔕</button><button class="cb" id="b-allow" title="Uşaqlara dərsdən çıxmağa icazə ver (məs. PDF açsınlar)">🔒</button>' : ""}
           <button class="cb end" id="b-end">${info.teacher ? "⏹ Dərsi bitir" : "🚪 Çıx"}</button>
         </div></div>`;
@@ -619,6 +715,7 @@
         flash(st.allow ? "🔓 Uşaqlar başqa proqrama/sayta keçə bilər — xəbərdarlıq gəlməyəcək" : "🔒 İcazə bağlandı — çıxanlar yenə qeyd olunacaq");
         updateMe();
       };
+      if ($("b-test")) $("b-test").onclick = pickTest;
       if ($("b-muteall")) $("b-muteall").onclick = () => { send("ctl", { cmd: "mute", from: myKey }); flash("🔕 Bütün şagirdlərin mikrofonu bağlandı"); };
       $("b-end").onclick = async () => {
         const b = $("b-end");
@@ -643,6 +740,7 @@
         if (payload.cmd === "mute" && st.mic) { setMic(false); flash("🔇 Müəllim mikrofonunu bağladı"); }
         if (payload.cmd === "lower" && payload.to === myKey) { st.hand = false; updateMe(); }
         if (payload.cmd === "allow") { if (people[payload.from]) people[payload.from].allow = payload.on; flash(payload.on ? "🔓 Müəllim icazə verdi: başqa proqrama/sayta keçə bilərsən" : "🔒 İcazə bitdi — artıq dərsdən çıxma"); render(); }
+        if (payload.cmd === "test") { if (people[payload.from]) people[payload.from].test = payload.id ? { id: payload.id, title: payload.title } : null; syncExam(true); }
         if (payload.cmd === "end") { const { data } = await sb.rpc("video_alive", { p_id: info.id }); if (data === false) lessonOver(); }
       });
       ch.on("broadcast", { event: "away" }, ({ payload }) => {
@@ -688,6 +786,7 @@
           }
         }
         for (const p of peers.values()) if (people[p.key]) p.meta = people[p.key];
+        if (!info.teacher) syncExam(false);
         syncPeers();
       });
       ch.subscribe(async (status) => {

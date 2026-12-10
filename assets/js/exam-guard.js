@@ -20,6 +20,9 @@ const fsSupported = !!(root.requestFullscreen || root.webkitRequestFullscreen) &
                     !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 const touch = matchMedia("(pointer: coarse)").matches;
+// Sınaq canlı dərsin içində (iframe) açılıbsa: fokus dərs səhifəsinin düymələrində ola bilər — bu, kənara çıxmaq deyil
+const inLesson = window.parent !== window;
+const hasFocus = () => document.hasFocus() || (inLesson && (() => { try { return window.parent.document.hasFocus(); } catch { return false; } })());
 
 export function enterFullscreen() {
   if (!fsSupported || isFs()) return;
@@ -79,14 +82,14 @@ export function startExamGuard(guard) {
       return;
     }
     const visible = document.visibilityState === "visible";
-    state.focus = visible && !document.hasFocus();
+    state.focus = visible && !hasFocus();
     state.split = visible && splitNow();
     state.fs = visible && fsSupported && !isFs();
     if (isFs()) wasFs = true;
 
     // pozuntu taymerləri
     if (state.focus) arm("focus", FOCUS_GRACE, () => {
-      if (!document.hasFocus() && document.visibilityState === "visible")
+      if (!hasFocus() && document.visibilityState === "visible")
         report("tab_switch", "Səhifə ekranda idi, amma başqa proqram / üzən pəncərə / yan panel açıldı", "Sınaq zamanı başqa proqram və ya üzən pəncərə açıldı");
     }); else disarm("focus");
     if (state.split) arm("split", SPLIT_GRACE, () => {

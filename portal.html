@@ -331,6 +331,23 @@
       box.querySelectorAll(".badge-i").forEach((b) => b.onclick = () => toast(`${b.textContent.trim()}: ${b.dataset.hint}${b.classList.contains("off") ? "" : " ✓"}`, b.classList.contains("off") ? "" : "ok"));
     }
 
+    // ---------- 🎯 Hədəfim ----------
+    async function loadGoal() {
+      const box = document.getElementById("goal-box"); if (!box) return;
+      const { data, error } = await sb.rpc("my_goal");
+      if (error || !data?.mode) { box.remove(); return; }
+      const g = data.goal, e = data.eng || {}, f = (n) => (n == null ? "—" : (Math.round(Number(n) * 10) / 10).toLocaleString("az"));
+      const now = e.last3 != null ? Number(e.last3) : null;
+      if (!g) {
+        box.innerHTML = `<a class="card goal-card" href="goal.html"><span class="gi">🎯</span><span><b>${data.mode === "11" ? "Hansı universitetə girmək istəyirsən?" : "Buraxılış imtahanı üçün hədəfini qoy"}</b><span class="muted small">${data.mode === "11" ? "Universitet, ixtisas və hədəf balını seç — 700 bal sistemi" : "300 bal: Azərbaycan dili, riyaziyyat, xarici dil"}</span></span><span class="btn btn-primary btn-sm">Hədəf qoy →</span></a>`;
+        return;
+      }
+      const pct = now != null && g.t_eng ? Math.min(100, (now / g.t_eng) * 100) : 0;
+      box.innerHTML = `<a class="card goal-card" href="goal.html"><span class="gi">🎯</span><span style="flex:1;min-width:0"><b>${g.uni ? esc(g.spec || "") : data.mode === "11" ? "Ümumi hədəf: " + f(g.t_total) + " / 700" : "Buraxılış hədəfi: " + f(g.t_bur) + " / 300"}</b>
+        <span class="muted small">${g.uni ? esc(g.uni) + (g.t_total != null ? " · hədəf " + f(g.t_total) + " / 700" : "") : ""}</span>
+        ${g.t_eng != null ? `<span class="goal-bar"><i style="width:${pct}%"></i></span><span class="small">🇬🇧 İngilis dili: <b>${f(now)}</b> → hədəf <b>${f(g.t_eng)}</b>${now != null && now >= g.t_eng ? " 🎉" : ""}</span>` : ""}</span><span class="muted">›</span></a>`;
+    }
+
     // ---------- Reytinq ----------
     let rankKind = "tests", rankScope = "class", rankDays = 30;
     async function loadRank() {
@@ -498,6 +515,7 @@
         </section>
 
         ${me.class_name === "Magistratura" ? "" : '<div id="exam-cd"></div>'}
+        <div id="goal-box"></div>
         <a class="card daily-card hidden" href="practice.html" id="daily-card"></a>
         <a class="card bank-card hidden" href="bank.html" id="bank-card"></a>
         <div id="install-box" style="margin-bottom:12px"></div>
@@ -552,6 +570,7 @@
       examCountdown(document.getElementById("exam-cd"));
       renderInstall();
       loadWotd();
+      loadGoal();
       loadQuick(); loadGroups(); loadLiveMe(); loadVideo(); loadDaily(); loadBank(); loadTopics(); loadPush();
       if (me.class_name !== "Magistratura") loadRank();   // magistrantlar üçün reytinq yoxdur
       addEventListener("wd-installable", renderInstall);

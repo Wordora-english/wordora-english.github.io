@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hədəfim — Wordora</title>
+  <meta name="theme-color" content="#0e1f3d">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("wd_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <style>
+    .g-hero { text-align: center; margin: 8px 0 18px; }
+    .g-hero h1 { margin: 0; font-size: clamp(1.6rem, 5vw, 2.3rem); }
+    .g-hero p { margin: .3rem 0 0; color: var(--muted); }
+    .g-sys { display: flex; align-items: stretch; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 0; }
+    .g-sys div { background: var(--soft); border-radius: 14px; padding: 10px 14px; text-align: center; min-width: 110px; }
+    .g-sys b { display: block; font-family: var(--display); font-size: 1.5rem; line-height: 1.1; }
+    .g-sys span { font-size: .8rem; color: var(--muted); }
+    .g-sys .op { background: none; display: grid; place-items: center; min-width: 0; padding: 0; font-weight: 800; font-size: 1.3rem; color: var(--muted); }
+    .g-sys .tot { background: linear-gradient(135deg, #3a32b5, #7b4fe0); color: #fff; }
+    .g-sys .tot span { color: rgba(255, 255, 255, .85); }
+    .grp { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    .grp button { text-align: left; border: 2px solid var(--line); background: var(--card); color: var(--text); border-radius: 14px; padding: 10px 12px; cursor: pointer; font: inherit; }
+    .grp button b { display: block; font-family: var(--display); font-size: 1.05rem; }
+    .grp button span { font-size: .8rem; color: var(--muted); }
+    .grp button.on { border-color: #3a32b5; background: var(--soft); }
+    .sp-list { max-height: 340px; overflow: auto; border: 1px solid var(--line); border-radius: 14px; margin-top: 10px; }
+    .sp { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; width: 100%; text-align: left; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; font: inherit; }
+    .sp:last-child { border-bottom: 0; }
+    .sp:hover { background: var(--soft); }
+    .sp.on { background: var(--soft); box-shadow: inset 4px 0 0 #3a32b5; }
+    .sp .n { font-weight: 600; }
+    .sp .u { grid-column: 1; font-size: .82rem; color: var(--muted); }
+    .sp .s { grid-row: 1 / span 2; grid-column: 2; text-align: right; font-size: .82rem; white-space: nowrap; align-self: center; }
+    .sp .s b { font-family: var(--display); font-size: 1.05rem; }
+    .chosen { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 16px; background: linear-gradient(135deg, #3a32b5, #7b4fe0); color: #fff; margin-top: 12px; }
+    .chosen .ic { font-size: 2rem; }
+    .chosen b { display: block; font-family: var(--display); font-size: 1.15rem; }
+    .chosen span { opacity: .9; font-size: .88rem; }
+    .tg { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .tg label { display: block; font-weight: 600; font-size: .9rem; }
+    .tg label small { color: var(--muted); font-weight: 500; }
+    .tg input { width: 100%; margin-top: 4px; font-size: 1.2rem; font-family: var(--display); font-weight: 700; }
+    .calc { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--soft); font-size: .9rem; }
+    .calc.bad { background: var(--bad-bg); color: var(--bad); }
+    .prog { margin: 14px 0 4px; }
+    .prog-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; font-weight: 600; }
+    .prog-h b { font-family: var(--display); font-size: 1.25rem; }
+    .track { position: relative; height: 16px; border-radius: 99px; background: var(--soft); margin-top: 8px; overflow: visible; }
+    .track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, #7b4fe0, #3a32b5); }
+    .track .flag { position: absolute; top: -9px; width: 3px; height: 34px; background: var(--bad); border-radius: 2px; }
+    .track .flag::after { content: "🎯"; position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 1rem; }
+    .track .pass { position: absolute; top: -4px; width: 2px; height: 24px; background: #12925c; }
+    .prog-m { margin-top: 8px; font-size: .9rem; color: var(--muted); }
+    .prog-m b { color: var(--text); }
+    .ok-t { color: var(--ok); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="index.html"><img src="assets/img/logo-icon.png" alt=""><span>WORD<span class="ora">ORA</span></span></a>
+      <nav class="topbar-actions"><a class="btn btn-ghost btn-sm" href="portal.html">← Portal</a></nav>
+    </div>
+  </header>
+  <main class="container" id="app" style="max-width:780px"><div class="spinner"></div></main>
+
+  <script type="module">
+    import { sb, configured, getMyProfile, esc, translateError, toast, classLabel, formatDate } from "./assets/js/app.js";
+
+    const app = document.getElementById("app");
+    const $ = (id) => document.getElementById(id);
+    const GROUPS = {
+      1: ["I qrup", "Texniki, mühəndislik, İT"],
+      2: ["II qrup", "İqtisadiyyat, idarəetmə"],
+      3: ["III qrup", "Humanitar, hüquq, dillər"],
+      4: ["IV qrup", "Tibb, biologiya"],
+      5: ["V qrup", "Qabiliyyət imtahanı ilə"],
+    };
+    const fmt = (n) => (n == null || n === "" ? "—" : (Math.round(Number(n) * 10) / 10).toLocaleString("az"));
+    let me, state, DATA = null, sel = null;   // sel: {grp, uni, spec, form, pass_paid, pass_free}
+
+    async function loadData() {
+      if (DATA) return DATA;
+      const r = await fetch("assets/data/unis-2026.json", { cache: "force-cache" });
+      DATA = await r.json();
+      return DATA;
+    }
+
+    function progress(label, cur, target, max, pass) {
+      if (target == null) return "";
+      const p = (v) => `${Math.max(0, Math.min(100, (Number(v) / max) * 100))}%`;
+      const gap = cur == null ? null : Math.round((Number(target) - Number(cur)) * 10) / 10;
+      return `<div class="prog"><div class="prog-h"><span>${label}</span><span>${cur == null ? "—" : `<b>${fmt(cur)}</b>`} / hədəf <b>${fmt(target)}</b> <span class="muted small">(${max}-dən)</span></span></div>
+        <div class="track">${cur == null ? "" : `<i style="width:${p(cur)}"></i>`}<span class="flag" style="left:calc(${p(target)} - 1px)"></span>${pass ? `<span class="pass" title="Keçid balı" style="left:${p(pass)}"></span>` : ""}</div>
+        <div class="prog-m">${cur == null ? "Hələ nəticə yoxdur — Wordora-da sınaq yaz, səviyyən burada görünəcək." : gap > 0 ? `Hədəfə <b>${fmt(gap)} bal</b> qalıb 💪` : '<span class="ok-t">Hədəfə çatmısan! 🎉 İndi onu saxla və ya hədəfi qaldır.</span>'}</div></div>`;
+    }
+
+    function render() {
+      const m = state.mode, g = state.goal, e = state.eng || {};
+      if (!m) {
+        app.innerHTML = `<div class="card empty">🎯 Hədəf bölməsi 9-cu və 11-ci sinif şagirdləri üçündür.</div>`; return;
+      }
+      const engNow = e.last3 != null ? Number(e.last3) : null;
+      const sys11 = `<div class="g-sys"><div><b>300</b><span>Buraxılış<br>Az. dili, riyaziyyat, xarici dil</span></div><div class="op">+</div><div><b>400</b><span>Qəbul (blok)<br>qrup fənləri</span></div><div class="op">=</div><div class="tot"><b>700</b><span>Ümumi bal</span></div></div>`;
+      const sys9 = `<div class="g-sys"><div><b>100</b><span>Azərbaycan dili</span></div><div class="op">+</div><div><b>100</b><span>Riyaziyyat</span></div><div class="op">+</div><div><b>100</b><span>Xarici dil</span></div><div class="op">=</div><div class="tot"><b>300</b><span>Buraxılış</span></div></div>`;
+      app.innerHTML = `
+        <section class="g-hero"><h1>🎯 Hədəfim</h1><p>${esc(classLabel(state.class))} · ${m === "11" ? "Universitetə qəbul — 700 bal sistemi" : "9-cu sinif buraxılış imtahanı — 300 bal"}</p>${m === "11" ? sys11 : sys9}</section>
+
+        ${g ? `<div class="card">
+          <h2 style="margin-top:0">📈 Mənim yolum</h2>
+          ${m === "11" && g.uni ? `<div class="chosen" style="margin-top:0"><span class="ic">🎓</span><div><b>${esc(g.spec || "")}</b><span>${esc(g.uni)} · ${esc(GROUPS[g.grp]?.[0] || "")}${g.form ? " · " + esc(g.form) : ""}<br>Keçid balı (2026): dövlət sifarişi ${fmt(g.pass_free)} · ödənişli ${fmt(g.pass_paid)}</span></div></div>` : ""}
+          ${progress("🇬🇧 İngilis dili", engNow, g.t_eng, 100)}
+          ${m === "11" && g.t_total != null ? `<div class="prog"><div class="prog-h"><span>🎯 Ümumi bal hədəfi</span><span><b>${fmt(g.t_total)}</b> / 700</span></div>
+            <div class="track"><i style="width:${(g.t_total / 700) * 100}%"></i>${g.pass_free || g.pass_paid ? `<span class="pass" style="left:${((g.pass_free || g.pass_paid) / 700) * 100}%"></span>` : ""}</div>
+            <div class="prog-m">${g.pass_free || g.pass_paid ? (Number(g.t_total) >= Number(g.pass_free || g.pass_paid) ? `Hədəfin keçid balından <b>${fmt(g.t_total - (g.pass_free || g.pass_paid))} bal</b> yuxarıdır — ehtiyatın var ✅` : `⚠️ Hədəfin keçid balından <b>${fmt((g.pass_free || g.pass_paid) - g.t_total)} bal</b> aşağıdır — hədəfi qaldır.`) : ""}
+              ${g.t_bur != null ? `<br>Buraxılış: <b>${fmt(g.t_bur)}</b> / 300 · Qəbul (blok): <b>${fmt(g.t_total - g.t_bur)}</b> / 400` : ""}</div></div>` : ""}
+          ${m === "9" && g.t_bur != null ? `<div class="prog-m" style="margin-top:12px">🎓 Buraxılış hədəfi: <b>${fmt(g.t_bur)}</b> / 300</div>` : ""}
+          <p class="muted small" style="margin:.8rem 0 0">İngilis dili səviyyən — Wordora-dakı son ${Math.min(3, e.n || 0) || 3} sınağın ortası${e.n ? ` (cəmi ${e.n} sınaq, ən yaxşı ${fmt(e.best)})` : ""}. ${g.updated_at ? `Hədəf yeniləndi: ${esc(formatDate(g.updated_at))}` : ""}</p>
+        </div>` : ""}
+
+        ${m === "11" ? `<div class="card">
+          <h2 style="margin-top:0">🎓 Universitet və ixtisas</h2>
+          <div class="grp" id="grp">${Object.entries(GROUPS).map(([k, v]) => `<button type="button" data-g="${k}"><b>${v[0]}</b><span>${v[1]}</span></button>`).join("")}</div>
+          <div id="pick" class="hidden" style="margin-top:12px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select id="uni" style="flex:1 1 220px"></select>
+              <input id="q" type="search" placeholder="🔍 İxtisas axtar… (məs. ingilis, kompüter, tibb)" style="flex:1 1 220px">
+            </div>
+            <div class="sp-list" id="sps"></div>
+            <p class="muted small" id="g5" hidden style="margin:.5rem 0 0">ℹ️ V qrupda keçid balı qabiliyyət imtahanı ilə birlikdə hesablanır.</p>
+          </div>
+          <div id="chosen"></div>
+          <p class="muted small" style="margin:.6rem 0 0">Keçid balları: DİM, 2026-cı il qəbulu (Azərbaycan bölməsi). 💰 — ödənişli, 🎓 — dövlət sifarişi (pulsuz). Hər il dəyişir — təxmini bələdçidir.</p>
+        </div>` : ""}
+
+        <form class="card" id="tf">
+          <h2 style="margin-top:0">🎯 Hədəf ballarım</h2>
+          <div class="tg">
+            ${m === "11" ? `<label>Ümumi bal <small>(700-dən)</small><input id="t-total" type="number" min="0" max="700" step="0.1" inputmode="decimal"></label>` : ""}
+            <label>Buraxılış <small>(300-dən)</small><input id="t-bur" type="number" min="0" max="300" step="0.1" inputmode="decimal"></label>
+            <label>🇬🇧 İngilis dili <small>(100-dən)</small><input id="t-eng" type="number" min="0" max="100" step="0.1" inputmode="decimal"></label>
+          </div>
+          <div class="calc" id="calc"></div>
+          <label style="display:block;margin-top:12px;font-weight:600;font-size:.9rem">Özümə qeyd <small class="muted">(istəyə görə)</small>
+            <input id="t-note" maxlength="300" placeholder="Məs.: hər gün 20 söz, həftədə 2 sınaq" style="width:100%;margin-top:4px"></label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+            <button class="btn btn-primary" type="submit" id="save">💾 Hədəfi saxla</button>
+            ${g ? '<button class="btn btn-ghost" type="button" id="clr">🗑 Hədəfi sil</button>' : ""}
+          </div>
+        </form>`;
+
+      // dəyərlər
+      if (g) {
+        sel = g.uni ? { grp: g.grp, uni: g.uni, spec: g.spec, form: g.form, pass_paid: g.pass_paid, pass_free: g.pass_free } : null;
+        if ($("t-total")) $("t-total").value = g.t_total ?? "";
+        $("t-bur").value = g.t_bur ?? ""; $("t-eng").value = g.t_eng ?? ""; $("t-note").value = g.note ?? "";
+      }
+      ["t-total", "t-bur", "t-eng"].forEach((id) => $(id)?.addEventListener("input", calc));
+      calc();
+      if (m === "11") {
+        $("grp").addEventListener("click", (ev) => { const b = ev.target.closest("[data-g]"); if (b) chooseGroup(+b.dataset.g); });
+        $("uni").onchange = listSpecs; $("q").oninput = listSpecs;
+        showChosen();
+        if (sel?.grp) chooseGroup(sel.grp, true);
+      }
+      $("tf").onsubmit = save;
+      if ($("clr")) $("clr").onclick = async () => {
+        const b = $("clr");
+        if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Əminsən? Yenə bas"; return; }
+        const { error } = await sb.rpc("clear_goal");
+        if (error) return toast(translateError(error), "err");
+        toast("Hədəf silindi"); load();
+      };
+    }
+
+    function calc() {
+      const c = $("calc"), m = state.mode;
+      const tot = parseFloat($("t-total")?.value), bur = parseFloat($("t-bur").value), eng = parseFloat($("t-eng").value);
+      const lines = []; let bad = false;
+      if (m === "11") {
+        if (!isNaN(tot) && !isNaN(bur)) {
+          const blok = Math.round((tot - bur) * 10) / 10;
+          if (blok > 400) { bad = true; lines.push(`⚠️ Qəbul (blok) balı ən çox 400 ola bilər — bu hədəf üçün buraxılışdan ən azı ${fmt(tot - 400)} bal lazımdır.`); }
+          else if (blok < 0) { bad = true; lines.push("⚠️ Ümumi bal buraxılış balından az ola bilməz."); }
+          else lines.push(`Qəbul (blok) imtahanından lazım olan: <b>${fmt(blok)}</b> / 400`);
+        }
+        const ps = sel?.pass_free || sel?.pass_paid;
+        if (ps && !isNaN(tot)) lines.push(tot >= ps ? `✅ Keçid balından ${fmt(tot - ps)} bal yuxarı` : `⚠️ Keçid balından (${fmt(ps)}) ${fmt(ps - tot)} bal aşağıdır`);
+        if (!isNaN(tot) && tot > 700) { bad = true; lines.push("⚠️ Ümumi bal ən çox 700-dür."); }
+      }
+      if (!isNaN(bur) && bur > 300) { bad = true; lines.push("⚠️ Buraxılış ən çox 300 baldır."); }
+      if (!isNaN(eng) && eng > 100) { bad = true; lines.push("⚠️ İngilis dili ən çox 100 baldır."); }
+      if (!isNaN(eng) && !isNaN(bur) && eng > bur) { bad = true; lines.push("⚠️ İngilis dili balı buraxılış balından çox ola bilməz."); }
+      if (!lines.length) lines.push(m === "11" ? "Universitet və ixtisası seçəndə ümumi bal hədəfi özü təklif olunur." : "Hər fənn 100 baldır — ingilis dili də buraxılışın bir hissəsidir.");
+      c.innerHTML = lines.join("<br>"); c.classList.toggle("bad", bad);
+      return !bad;
+    }
+
+    async function chooseGroup(gn, keepSel) {
+      await loadData();
+      document.querySelectorAll("#grp [data-g]").forEach((b) => b.classList.toggle("on", +b.dataset.g === gn));
+      $("pick").classList.remove("hidden"); $("g5").hidden = gn !== 5;
+      const unis = DATA.g[gn] || [];
+      $("uni").innerHTML = `<option value="">🏛 Bütün universitetlər (${unis.length})</option>` + unis.map((u, i) => `<option value="${i}">${esc(u[0])} (${u[1].length})</option>`).join("");
+      $("uni").dataset.g = gn;
+      if (keepSel && sel?.uni) { const i = unis.findIndex((u) => u[0] === sel.uni); if (i >= 0) $("uni").value = String(i); }
+      listSpecs();
+    }
+
+    function listSpecs() {
+      const gn = +$("uni").dataset.g, unis = DATA.g[gn] || [], ui = $("uni").value, q = $("q").value.trim().toLocaleLowerCase("az");
+      const rows = [];
+      unis.forEach((u, i) => { if (ui !== "" && +ui !== i) return; u[1].forEach((r, j) => { if (!q || (r[0] + " " + u[0]).toLocaleLowerCase("az").includes(q)) rows.push([i, j, u[0], r]); }); });
+      const shown = rows.slice(0, 150);
+      $("sps").innerHTML = shown.length ? shown.map(([i, j, un, r]) => {
+        const on = sel && sel.uni === un && sel.spec === r[0] && sel.form === r[1];
+        return `<button type="button" class="sp${on ? " on" : ""}" data-i="${i}" data-j="${j}"><span class="n">${esc(r[0])}</span><span class="u">${esc(un)} · ${esc(r[1])}</span>
+          <span class="s">${r[3] != null ? `🎓 <b>${fmt(r[3])}</b>` : "🎓 —"}<br>💰 ${fmt(r[2])}</span></button>`;
+      }).join("") + (rows.length > shown.length ? `<div class="muted small" style="padding:10px 12px">… daha ${rows.length - shown.length} ixtisas — axtarışı dəqiqləşdir və ya universitet seç</div>` : "")
+        : '<div class="muted small" style="padding:12px">Heç nə tapılmadı.</div>';
+      $("sps").querySelectorAll("[data-i]").forEach((b) => b.onclick = () => {
+        const u = unis[+b.dataset.i], r = u[1][+b.dataset.j];
+        sel = { grp: gn, uni: u[0], spec: r[0], form: r[1], pass_paid: r[2], pass_free: r[3] };
+        const ps = r[3] ?? r[2];
+        if (ps != null && $("t-total")) { const sug = Math.min(700, Math.ceil((ps + 20) / 5) * 5); if (!$("t-total").value || Number($("t-total").value) < ps) $("t-total").value = sug; }
+        listSpecs(); showChosen(); calc();
+        $("chosen").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    }
+
+    function showChosen() {
+      $("chosen").innerHTML = sel?.uni ? `<div class="chosen"><span class="ic">🎓</span><div><b>${esc(sel.spec)}</b><span>${esc(sel.uni)} · ${esc(GROUPS[sel.grp]?.[0] || "")} · ${esc(sel.form || "")}<br>Keçid balı: 🎓 ${fmt(sel.pass_free)} · 💰 ${fmt(sel.pass_paid)}</span></div></div>` : "";
+    }
+
+    async function save(ev) {
+      ev.preventDefault();
+      if (!calc()) return toast("Balları yoxla", "err");
+      const v = (id) => ($(id) && $(id).value !== "" ? Number($(id).value) : null);
+      if (state.mode === "11" && !sel?.uni && v("t-total") == null && v("t-eng") == null) return toast("Universitet seç və ya hədəf bal yaz", "err");
+      const b = $("save"); b.disabled = true;
+      const { data, error } = await sb.rpc("set_goal", { p: {
+        grp: sel?.grp ?? null, uni: sel?.uni ?? null, spec: sel?.spec ?? null, form: sel?.form ?? null,
+        pass_paid: sel?.pass_paid ?? null, pass_free: sel?.pass_free ?? null,
+        t_total: v("t-total"), t_bur: v("t-bur"), t_eng: v("t-eng"), note: $("t-note").value } });
+      b.disabled = false;
+      if (error) return toast(/set_goal|function/i.test(error.message) ? "Bu bölmə hələ quraşdırılmayıb (44-goals.sql)" : translateError(error), "err");
+      state = data; toast("🎯 Hədəfin saxlanıldı!", "ok"); render(); scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function load() {
+      const { data, error } = await sb.rpc("my_goal");
+      if (error) { app.innerHTML = `<div class="card empty">${esc(/my_goal|function/i.test(error.message) ? "Hədəf bölməsi hələ quraşdırılmayıb." : translateError(error))}</div>`; return; }
+      state = data; render();
+    }
+
+    async function start() {
+      if (!configured) { app.innerHTML = '<div class="card empty">Sayt hələ bazaya qoşulmayıb.</div>'; return; }
+      me = await getMyProfile().catch(() => null);
+      if (!me) { location.href = "login.html"; return; }
+      if (me.role === "admin") { location.href = "goals-admin.html"; return; }
+      if (me.status !== "approved") { location.href = "portal.html"; return; }
+      load();
+    }
+    start();
+  </script>
+</body>
+</html>

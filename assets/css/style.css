@@ -743,3 +743,11 @@ body[data-group="mag"] .group-switch button.on { color: #8a5a00; }
 /* Baş admin: adminlər siyahısı */
 .own-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .own-row:last-child { border-bottom: 0; }
+
+/* ---------- 🎯 Hədəfim (portal kartı) ---------- */
+.goal-card { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; text-decoration: none; color: inherit; border: 2px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(135deg, #3a32b5, #f5b400) border-box; }
+.goal-card .gi { font-size: 2rem; }
+.goal-card b { display: block; }
+.goal-card > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; }
+.goal-bar { display: block; height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; margin: 6px 0 2px; max-width: 360px; }
+.goal-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #7b4fe0, #3a32b5); }
