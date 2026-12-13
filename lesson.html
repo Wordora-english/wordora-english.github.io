@@ -132,7 +132,8 @@
     const myKey = `${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
     let info, ch, local = null, screenStream = null, iceServers, wakeLock = null, startedAt = Date.now(), facing = "user";
     const st = { mic: true, cam: true, hand: false, screen: false, allow: false, test: null, exam: null };   // test: müəllimin açdığı sınaq · exam: şagirdin sınaq vəziyyəti (on / done)
-    let examId = null, examStarted = false; const examClosed = new Set();
+    let examId = null, examKey = null, examStarted = false; const examClosed = new Set(), examDone = new Set();
+    const exKey = (t) => `${t.id}:${t.n || 0}`;   // hər açılış ayrıca — müəllim yenidən açanda bağlayanlarda da açılsın
     const peers = new Map();   // key -> peer
     let people = {};           // key -> meta (presence)
     const chatMsgs = [];
@@ -322,6 +323,13 @@
       const now = Date.now();
       // internet kəsilib qayıdanda adımız siyahıdan düşübsə — yenidən yazılırıq
       if (!ch.presenceState()?.[myKey] && (!watchdog.tr || now - watchdog.tr > 10000)) { watchdog.tr = now; ch.track(myMeta()).catch?.(() => {}); }
+      if (!info.teacher) {   // sınaq siqnalı itibsə — müəllimin vəziyyətindən özümüz açırıq
+        for (const [k, arr] of Object.entries(ch.presenceState() || {})) {
+          const m = arr?.[arr.length - 1];
+          if (m?.teacher && people[k] && m.test) people[k].test = m.test;   // yalnız açmaq üçün; bağlamaq — ctl və ya 8 san təsdiq
+        }
+        syncExam(false);
+      }
       for (const p of [...peers.values()]) {
         const s = p.pc.connectionState, present = !!people[p.key];
         if (s === "connected") { p.okAt = now; continue; }
@@ -574,16 +582,21 @@
     function syncExam(fromCtl) {
       if (info.teacher) return;
       const t = teacherTest();
-      if (t && t.id !== examId && !examClosed.has(t.id)) openExam(t);
-      if (!t && examId && fromCtl && st.exam !== "on") closeExam();
-      if (!t && examId && st.exam === "on") {
-        if (!examStarted) { examClosed.add(examId); closeExam(); flash("Müəllim sınaq rejimini bitirdi"); return; }   // başlamayıbsa — dərsə qayıt
-        const w = $("xm-warn"); if (w) { w.textContent = "⏹ Müəllim sınaq rejimini bitirdi — sınağı təhvil ver, sonra «Dərsə qayıt» bas."; w.classList.add("on"); }
+      if (t && exKey(t) !== examKey && !examClosed.has(exKey(t)) && !(examDone.has(t.id) && t.id !== examId)) {
+        if (t.id === examId && $("xm")) examKey = exKey(t);   // artıq açıqdır — yazanın səhifəsini yeniləmə
+        else openExam(t);
       }
+      if (t || !examId) { syncExam.nullAt = 0; return; }
+      // Müəllimdə sınaq yoxdur. Açıq siqnal (ctl) gəlibsə — dərhal; yalnız vəziyyətdən görünürsə — 8 san təsdiqdən sonra
+      // (siqnal vəziyyətdən tez çatanda səhvən bağlanmasın)
+      if (!fromCtl) { syncExam.nullAt ||= Date.now(); if (Date.now() - syncExam.nullAt < 8000) return; }
+      if (st.exam !== "on") { closeExam(); return; }
+      if (!examStarted) { examClosed.add(examKey); closeExam(); flash("Müəllim sınaq rejimini bitirdi"); return; }   // başlamayıbsa — dərsə qayıt
+      const w = $("xm-warn"); if (w) { w.textContent = "⏹ Müəllim sınaq rejimini bitirdi — sınağı təhvil ver, sonra «Dərsə qayıt» bas."; w.classList.add("on"); }
     }
     function openExam(t) {
       closeExam(true);
-      examId = t.id; st.exam = "on"; examStarted = false;
+      examId = t.id; examKey = exKey(t); st.exam = "on"; examStarted = false;
       if (st.mic) setMic(false);
       const d = document.createElement("div"); d.className = "xm"; d.id = "xm";
       d.innerHTML = `<div class="xm-h"><span>📝</span><b>${esc(t.title || "Sınaq")}</b><span class="xm-cam" id="xm-note">🎥 Kamera açıqdır — müəllim səni görür</span><button id="xm-x" type="button">Dərsə qayıt</button></div>
@@ -593,7 +606,7 @@
       $("xm-x").onclick = () => {
         const b = $("xm-x");
         if (st.exam !== "done" && b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Sınaq bitməyib! Yenə bas"; setTimeout(() => { if ($("xm-x")) { b.dataset.sure = ""; b.textContent = "Dərsə qayıt"; } }, 4000); return; }
-        examClosed.add(examId); closeExam();
+        examClosed.add(examKey); closeExam();
       };
       flash("📝 Müəllim sınağı açdı — uğurlar!");
       updateMe();
@@ -601,7 +614,7 @@
     function closeExam(silent) {
       $("xm")?.remove();
       if (!examId) return;
-      examId = null; examStarted = false;
+      examId = null; examKey = null; examStarted = false;
       if (st.exam === "on") st.exam = null;
       if (!silent) updateMe();
       try { document.exitFullscreen?.(); } catch {}
@@ -610,6 +623,7 @@
       if (e.origin !== location.origin || !e.data || !examId) return;
       if (e.data.wd === "exam-started") { examStarted = true; return; }
       if (e.data.wd !== "exam-done") return;
+      examDone.add(examId);   // təhvil verib — müəllim "yenidən aç" bassa da bir daha açılmasın
       st.exam = "done"; updateMe();
       const b = $("xm-x"); if (b) { b.classList.add("done"); b.textContent = "✅ Dərsə qayıt"; }
       const n = $("xm-note"); if (n) n.textContent = "Sınaq təhvil verildi";
@@ -619,11 +633,16 @@
       if (st.test) {   // açıq sınaq — bağla və ya nəticələrə bax
         const box = document.createElement("div"); box.className = "xpick";
         box.innerHTML = `<div class="xpick-b"><h3>📝 ${esc(st.test.title)}</h3><p class="small" style="opacity:.75;margin:0">Şagirdlərin plitəsində «📝 Sınaqda» / «✅ Təhvil verdi» yazılır.</p>
-          <button class="it" id="xp-r">📊 Nəticələri aç (yeni tabda)</button><button class="it" id="xp-e">⏹ Sınaq rejimini bitir</button><button class="it" id="xp-c">✕ Bağla</button></div>`;
+          <button class="it" id="xp-a">🔁 Açılmayanlarda yenidən aç</button><button class="it" id="xp-r">📊 Nəticələri aç (yeni tabda)</button><button class="it" id="xp-e">⏹ Sınaq rejimini bitir</button><button class="it" id="xp-c">✕ Bağla</button></div>`;
         document.body.appendChild(box);
         box.onclick = (e) => { if (e.target === box) box.remove(); };
         $("xp-c").onclick = () => box.remove();
         $("xp-r").onclick = () => { open(`test-results.html?id=${encodeURIComponent(st.test.id)}`, "_blank"); box.remove(); };
+        $("xp-a").onclick = () => {   // bağlayanlarda/almayanlarda yenidən açılır; yazanların səhifəsi yenilənmir
+          st.test = { ...st.test, n: Date.now() };
+          send("ctl", { cmd: "test", id: st.test.id, title: st.test.title, n: st.test.n, from: myKey });
+          updateMe(); box.remove(); flash("🔁 Sınaq açılmayanlarda yenidən açıldı");
+        };
         $("xp-e").onclick = () => { st.test = null; send("ctl", { cmd: "test", id: null, from: myKey }); updateMe(); box.remove(); flash("⏹ Sınaq rejimi bitdi — təhvil verənlərin pəncərəsi bağlanır"); };
         return;
       }
@@ -640,8 +659,8 @@
         : '<p style="opacity:.75">Açıq sınaq yoxdur. Əvvəlcə Admin paneldə sınağı dərc edin (açıq olsun).</p>';
       $("xp-l").querySelectorAll("[data-id]").forEach((b) => b.onclick = () => {
         const t = list.find((x) => x.id === b.dataset.id);
-        st.test = { id: t.id, title: t.title };
-        send("ctl", { cmd: "test", id: t.id, title: t.title, from: myKey });
+        st.test = { id: t.id, title: t.title, n: Date.now() };
+        send("ctl", { cmd: "test", id: t.id, title: t.title, n: st.test.n, from: myKey });
         updateMe(); box.remove();
         flash(`📝 «${t.title}» şagirdlərdə açıldı`); sysLog(`Sınaq açıldı: ${t.title}`, true);
       });
@@ -750,7 +769,7 @@
         if (payload.cmd === "mute" && st.mic) { setMic(false); flash("🔇 Müəllim mikrofonunu bağladı"); }
         if (payload.cmd === "lower" && payload.to === myKey) { st.hand = false; updateMe(); }
         if (payload.cmd === "allow") { if (people[payload.from]) people[payload.from].allow = payload.on; flash(payload.on ? "🔓 Müəllim icazə verdi: başqa proqrama/sayta keçə bilərsən" : "🔒 İcazə bitdi — artıq dərsdən çıxma"); render(); }
-        if (payload.cmd === "test") { if (people[payload.from]) people[payload.from].test = payload.id ? { id: payload.id, title: payload.title } : null; syncExam(true); }
+        if (payload.cmd === "test") { if (people[payload.from]) people[payload.from].test = payload.id ? { id: payload.id, title: payload.title, n: payload.n || 0 } : null; syncExam(true); }
         if (payload.cmd === "end") { const { data } = await sb.rpc("video_alive", { p_id: info.id }); if (data === false) lessonOver(); }
       });
       ch.on("broadcast", { event: "away" }, ({ payload }) => {
