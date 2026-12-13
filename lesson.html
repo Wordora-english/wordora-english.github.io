@@ -101,7 +101,10 @@
     .xm { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: #0d1020; }
     .xm-h { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #3a32b5; color: #fff; font-size: .9rem; }
     .xm-h b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .xm-h .cam { font-size: .75rem; opacity: .85; white-space: nowrap; }
+    .xm-h .xm-cam { font-size: .75rem; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 38%; }
+    .xm-warn { display: none; padding: 8px 12px; background: #f5b400; color: #2a1d00; font-size: .88rem; font-weight: 600; line-height: 1.35; }
+    .xm-warn.on { display: block; }
+    @media (max-width: 560px) { .xm-h .xm-cam { display: none; } }
     .xm-h button { border: 0; border-radius: 10px; padding: .4rem .8rem; font-weight: 700; cursor: pointer; background: #fff; color: #2a2390; }
     .xm-h button.done { background: #12925c; color: #fff; }
     .xm iframe { flex: 1; width: 100%; border: 0; background: #fff; }
@@ -129,7 +132,7 @@
     const myKey = `${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
     let info, ch, local = null, screenStream = null, iceServers, wakeLock = null, startedAt = Date.now(), facing = "user";
     const st = { mic: true, cam: true, hand: false, screen: false, allow: false, test: null, exam: null };   // test: müəllimin açdığı sınaq · exam: şagirdin sınaq vəziyyəti (on / done)
-    let examId = null; const examClosed = new Set();
+    let examId = null, examStarted = false; const examClosed = new Set();
     const peers = new Map();   // key -> peer
     let people = {};           // key -> meta (presence)
     const chatMsgs = [];
@@ -573,14 +576,18 @@
       const t = teacherTest();
       if (t && t.id !== examId && !examClosed.has(t.id)) openExam(t);
       if (!t && examId && fromCtl && st.exam !== "on") closeExam();
-      if (!t && examId && st.exam === "on") { const n = $("xm-note"); if (n) n.textContent = "Müəllim sınaq rejimini bitirdi — sınağı təhvil verib dərsə qayıt"; }
+      if (!t && examId && st.exam === "on") {
+        if (!examStarted) { examClosed.add(examId); closeExam(); flash("Müəllim sınaq rejimini bitirdi"); return; }   // başlamayıbsa — dərsə qayıt
+        const w = $("xm-warn"); if (w) { w.textContent = "⏹ Müəllim sınaq rejimini bitirdi — sınağı təhvil ver, sonra «Dərsə qayıt» bas."; w.classList.add("on"); }
+      }
     }
     function openExam(t) {
       closeExam(true);
-      examId = t.id; st.exam = "on";
+      examId = t.id; st.exam = "on"; examStarted = false;
       if (st.mic) setMic(false);
       const d = document.createElement("div"); d.className = "xm"; d.id = "xm";
-      d.innerHTML = `<div class="xm-h"><span>📝</span><b>${esc(t.title || "Sınaq")}</b><span class="cam" id="xm-note">🎥 Kamera açıqdır — müəllim səni görür</span><button id="xm-x" type="button">Dərsə qayıt</button></div>
+      d.innerHTML = `<div class="xm-h"><span>📝</span><b>${esc(t.title || "Sınaq")}</b><span class="xm-cam" id="xm-note">🎥 Kamera açıqdır — müəllim səni görür</span><button id="xm-x" type="button">Dərsə qayıt</button></div>
+        <div class="xm-warn" id="xm-warn"></div>
         <iframe src="test.html?id=${encodeURIComponent(t.id)}&dars=1" allow="fullscreen; camera; microphone" title="Sınaq"></iframe>`;
       document.body.appendChild(d);
       $("xm-x").onclick = () => {
@@ -594,16 +601,19 @@
     function closeExam(silent) {
       $("xm")?.remove();
       if (!examId) return;
-      examId = null;
+      examId = null; examStarted = false;
       if (st.exam === "on") st.exam = null;
       if (!silent) updateMe();
       try { document.exitFullscreen?.(); } catch {}
     }
     addEventListener("message", (e) => {
-      if (e.origin !== location.origin || !e.data || e.data.wd !== "exam-done" || !examId) return;
+      if (e.origin !== location.origin || !e.data || !examId) return;
+      if (e.data.wd === "exam-started") { examStarted = true; return; }
+      if (e.data.wd !== "exam-done") return;
       st.exam = "done"; updateMe();
       const b = $("xm-x"); if (b) { b.classList.add("done"); b.textContent = "✅ Dərsə qayıt"; }
       const n = $("xm-note"); if (n) n.textContent = "Sınaq təhvil verildi";
+      $("xm-warn")?.classList.remove("on");
     });
     async function pickTest() {
       if (st.test) {   // açıq sınaq — bağla və ya nəticələrə bax

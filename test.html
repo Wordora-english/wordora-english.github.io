@@ -136,6 +136,7 @@
       if (error) { btn.disabled = false; btn.textContent = "Başla"; return toast(translateError(error), "err"); }
       if (data.status === "done") return location.reload();
       attempt = data;
+      if (window.parent !== window) { try { window.parent.postMessage({ wd: "exam-started" }, location.origin); } catch {} }   // dərsin içində: sınaq başladı
       offset = new Date(data.server_now).getTime() - Date.now();
       deadline = new Date(data.deadline).getTime();
       answers = data.answers || {};
