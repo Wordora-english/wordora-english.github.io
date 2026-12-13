@@ -78,6 +78,8 @@
     let openIds = new Set(), rendered = false;
 
     const total = () => (test.questions || []).reduce((s, q) => s + (Number(q.points) || 0), 0);
+    // qapalı suallarda səhv sayı (esse sayılmır) — 0 və ya 1 olsa "Fərqlənmə" sertifikatı
+    const mistakesOf = (a) => { const qs = (test.questions || []).filter((q) => q.type !== "essay"); return qs.length && a.details ? qs.filter((q) => !((Number(a.details[q.n]?.frac) || 0) >= 1)).length : null; };
     const essayQs = () => (test.questions || []).filter((q) => q.type === "essay");
     const essayMax = () => essayQs().reduce((s, q) => s + (Number(q.points) || 0), 0);
     const perCrit = () => Math.round((essayMax() / RUBRIC.length) * 100) / 100;
@@ -293,7 +295,7 @@
             <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-top:10px;align-items:center">
               ${essayGrade}
               <span style="display:flex;gap:.4rem;flex-wrap:wrap">
-              ${T && (Number(a.score) || 0) / T * 100 >= CERT_MIN_PERCENT ? `<button class="btn btn-ghost btn-sm" data-cert="${a.id}">🏅 Sertifikat</button>` : ""}
+              ${T && (Number(a.score) || 0) / T * 100 >= CERT_MIN_PERCENT ? (mistakesOf(a) !== null && mistakesOf(a) <= 1 ? `<button class="btn btn-ghost btn-sm" data-cert="${a.id}" title="${mistakesOf(a) ? "1 səhv" : "Səhvsiz"} — fərqlənmə sertifikatı">👑 Fərqlənmə</button>` : `<button class="btn btn-ghost btn-sm" data-cert="${a.id}">🏅 Sertifikat</button>`) : ""}
               <button class="btn btn-ghost btn-sm" data-pdf="${a.id}">📄 PDF</button>
               ${a.paper ? `<button class="btn btn-ghost btn-sm" data-pf-edit="${a.id}">✏️ Cavabları düzəlt</button><button class="btn btn-bad btn-sm" data-pf-del="${a.id}">🗑 Sil</button>`
                 : `<button class="btn btn-warn btn-sm" data-retake="${a.user_id}" title="Köhnə nəticə arxivdə qalır, şagird sınağı yenidən yaza bilir">🔄 Yenidən yazsın</button>`}</span>
@@ -917,7 +919,7 @@
         const { downloadCertificate } = await import("./assets/js/certificate.js");
         await downloadCertificate({ name: p.full_name, className: classLabel(p.class_name), title: test.title,
           percent: (Number(a.score) || 0) / total() * 100, date: formatDate(a.submitted_at).split(",")[0],
-          code: p.student_code, serial: a.id.slice(0, 8).toUpperCase() });
+          code: p.student_code, serial: a.id.slice(0, 8).toUpperCase(), mistakes: mistakesOf(a) });
       });
       app.querySelectorAll("[data-anvar]").forEach((b) => b.onclick = () => { anVar = b.dataset.anvar; render(); });
       app.querySelectorAll("[data-assign]").forEach((sel) => sel.onchange = async () => {

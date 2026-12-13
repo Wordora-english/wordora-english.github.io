@@ -414,10 +414,13 @@
         const a = rows.find((x) => x.test_id === btn.dataset.cert);
         btn.disabled = true;
         try {
-          const { downloadCertificate } = await import("./assets/js/certificate.js");
-          await downloadCertificate({ name: me.full_name, className: classLabel(me.class_name), title: titles[a.test_id] || "Sınaq",
-            percent: pct(a), date: formatDate(a.submitted_at).split(",")[0], code: me.student_code, serial: a.test_id.slice(0, 8).toUpperCase() });
-          toast("Sertifikat yükləndi 🏅", "ok");
+          const { downloadCertificate, countMistakes, isElite } = await import("./assets/js/certificate.js");
+          let mistakes = null;   // səhvsiz və ya 1 səhv → "Fərqlənmə" sertifikatı
+          try { const { data: rv } = await sb.rpc("get_my_review", { p_test: a.test_id }); if (rv) mistakes = countMistakes(rv.questions, rv.details); } catch {}
+          const info = { name: me.full_name, className: classLabel(me.class_name), title: titles[a.test_id] || "Sınaq",
+            percent: pct(a), date: formatDate(a.submitted_at).split(",")[0], code: me.student_code, serial: a.test_id.slice(0, 8).toUpperCase(), mistakes };
+          await downloadCertificate(info);
+          toast(isElite(info) ? "Fərqlənmə sertifikatı yükləndi 👑" : "Sertifikat yükləndi 🏅", "ok");
         } catch (err) { toast(translateError(err), "err"); }
         btn.disabled = false;
       });
