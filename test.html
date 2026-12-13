@@ -41,6 +41,8 @@
     let me, test, attempt, answers = {}, guard = null, examGuard = null, viewer = null, retakeUntil = null;
     let offset = 0, deadline = 0, tick = null, pingTimer = null, dirty = false, saving = false, submitted = false;
     let wakeLock = null;
+    let swapping = false;   // ehtiyat PDF-ə keçid gedir — köhnə cavablar serverə yazılmasın
+    const ansKey = (a) => `wd_ans_${a.attempt_id}${a.variant === "R" ? "_R" : ""}`;
 
     const card = (html) => `<div class="card narrow" style="margin:24px auto;max-width:620px">${html}</div>`;
     const fail = (t) => { app.innerHTML = card(`<div class="empty">${esc(t)}<br><br><a class="btn btn-primary" href="portal.html">Portala qayıt</a></div>`); };
@@ -100,6 +102,7 @@
           <li>⛶ Sınaq <b>tam ekranda</b> açılır. Tam ekrandan çıxsan, suallar gizlənir.</li>
           <li>📱 <b>Üzən pəncərə, yan panel (Edge panel), ekranı bölmək</b>, Gemini və digər köməkçilər — hamısı pozuntudur. Başqa proqrama toxunan kimi suallar ekrandan silinir.</li>
           <li>🔔 Sınaqdan əvvəl bildirişləri sustur və ekranı kilidləmə.</li>
+          <li>🛟 <b>45 saniyədən çox</b> sınaqdan çıxıb, qayıdan kimi <b>2 dəqiqədə 5 və ya daha çox sual</b> cavablasan, sınağın <b>başqa sınaqla əvəz olunur</b> və cavabların silinir. Bundan sonra yenə çıxsan, <b>hesabın bloklanır</b>.</li>
           <li>1️⃣ Sınağı yalnız <b>bir dəfə</b> yaza bilərsən.</li>
           ${hasPhotoEssay() ? `<li>✍️ <b>Esse dəftərdə yazılır.</b> Sınaq gedərkən onun şəklini saytın içindəki kamera ilə çəkib göndərirsən. Təhvil verəndən sonra şəkil göndərmək <b>olmur</b>. Dəftər və qələm hazır olsun.</li>` : ""}
         </ul>
@@ -137,15 +140,18 @@
       deadline = new Date(data.deadline).getTime();
       answers = data.answers || {};
       try {
-        const local = JSON.parse(localStorage.getItem(`wd_ans_${data.attempt_id}`) || "null");
+        const local = JSON.parse(localStorage.getItem(ansKey(data)) || "null");
         if (local && Object.keys(local).length > Object.keys(answers).length) { answers = local; dirty = true; }
       } catch {}
 
-      if (data.has_variants && data.variant) $("title").textContent = `${test.title} · ${data.variant} variantı`;
+      if (data.has_variants && data.variant && data.variant !== "R") $("title").textContent = `${test.title} · ${data.variant} variantı`;
       renderExam();
       if (hasPhotoEssay()) essRefresh().then(updateCounts).catch(() => {});
       guard = startGuard({ me, page: `sınaq: ${test.title}`.slice(0, 120), tabSwitch: true, onBlocked: () => (location.href = "portal.html") });
-      if (me.role !== "admin") examGuard = startExamGuard(guard);
+      if (me.role !== "admin") {
+        examGuard = startExamGuard(guard, { onSuspect, onLeaveAgain });
+        if (data.swapped) { examGuard.setSwapped(true); swapBanner(); }
+      }
       if (me.role !== "admin") addWatermark();
       try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {}
       document.addEventListener("visibilitychange", async () => {
@@ -428,7 +434,7 @@
           if (answers[n] === val) delete answers[n]; else answers[n] = val;
           b.parentElement.querySelectorAll(".bub").forEach((x) => x.classList.toggle("on", x.dataset.v === answers[n]));
         }
-        changed();
+        changed(n);
       });
       qsEl.addEventListener("input", (e) => {
         const el = e.target;
@@ -436,7 +442,7 @@
         const v = el.value;
         if (v.trim()) answers[el.dataset.n] = v; else delete answers[el.dataset.n];
         if (el.classList.contains("essay")) updateWc(el.dataset.n);
-        changed();
+        changed(el.dataset.n);
       });
       // Essedə yapışdırmaq olmaz
       qsEl.addEventListener("paste", (e) => { if (e.target.classList.contains("essay")) { e.preventDefault(); toast("Essedə yapışdırmaq (paste) olmaz — özün yaz.", "err"); } });
@@ -468,11 +474,11 @@
     }
 
     let saveTimer = null;
-    function changed() {
+    function changed(n) {
       dirty = true;
-      examGuard?.noteAnswer?.();
+      if (n != null && answers[n] !== undefined) examGuard?.noteAnswer?.(n);
       updateCounts();
-      try { localStorage.setItem(`wd_ans_${attempt.attempt_id}`, JSON.stringify(answers)); } catch {}
+      try { localStorage.setItem(ansKey(attempt), JSON.stringify(answers)); } catch {}
       $("save-state").textContent = "…";
       clearTimeout(saveTimer);
       saveTimer = setTimeout(save, 1200);
@@ -480,7 +486,7 @@
 
     let saveFails = 0;
     async function save() {
-      if (saving || submitted || !attempt) return;
+      if (saving || submitted || swapping || !attempt) return;
       saving = true; dirty = false;
       const snapshot = JSON.stringify(answers);
       try {
@@ -508,6 +514,88 @@
       el.classList.toggle("crit", left <= 60);
       if (left === 300) toast("⏱ 5 dəqiqə qaldı!", "err");
       if (left <= 0 && !submitted) submit(true);
+    }
+
+    // ================= Ehtiyat PDF qaydası =================
+    // 45+ san çıxıb, qayıdandan sonra 2 dəq-də 5+ sual cavablayan şagirdin sınağı ehtiyat PDF-ə keçirilir.
+    // Ehtiyat PDF-dən sonra yenə çıxsa — cavabları təhvil verilir və hesabı bloklanır.
+    function examNotice({ icon, title, html, button = "Anladım", danger = false }) {
+      return new Promise((resolve) => {
+        document.querySelector(".swap-modal")?.remove();
+        const el = document.createElement("div");
+        el.className = "wd-modal swap-modal";
+        el.innerHTML = `<div class="wd-modal-box ${danger ? "danger" : ""}" role="alertdialog" aria-modal="true"><div class="wd-modal-ico">${icon}</div><h2>${esc(title)}</h2><p>${html}</p>
+          ${button ? `<button class="btn ${danger ? "btn-bad" : "btn-primary"} btn-block">${esc(button)}</button>` : '<div class="spinner"></div>'}</div>`;
+        document.body.appendChild(el);
+        el.querySelector("button")?.addEventListener("click", () => { el.remove(); resolve(); });
+        if (!button) resolve(el);
+      });
+    }
+    function swapBanner() {
+      if (document.querySelector(".swap-banner")) return;
+      const b = document.createElement("div");
+      b.className = "swap-banner";
+      b.innerHTML = "🛟 <b>Ehtiyat sınaq.</b> Yenidən sınaqdan çıxsan, hesabın bloklanacaq.";
+      document.body.appendChild(b);
+    }
+    async function onSuspect(info) {
+      if (submitted || swapping || !attempt) return;
+      swapping = true;
+      clearTimeout(saveTimer);
+      const wait = await examNotice({ icon: "⏳", title: "Yoxlanılır…", html: "Bir neçə saniyə gözlə.", button: null });
+      for (let i = 0; i < 40 && saving; i++) await new Promise((r) => setTimeout(r, 200));   // gedən yadda saxlama bitsin
+      let res = null;
+      for (let i = 0; i < 30 && !res; i++) {   // internet yoxdursa — gələnə qədər gözlə (sınaq bağlı qalır)
+        const { data, error } = await sb.rpc("exam_swap", { p_attempt: attempt.attempt_id, p_info: info });
+        if (!error) res = data || {};
+        else await new Promise((r) => setTimeout(r, 2000));
+      }
+      wait?.remove?.();
+      if (res?.swapped) {
+        const { data, error } = await sb.rpc("start_attempt", { p_test: testId });
+        if (error || data?.status !== "in_progress") { swapping = false; return location.reload(); }
+        try { localStorage.removeItem(`wd_ans_${attempt.attempt_id}`); } catch {}
+        attempt = data; answers = {}; dirty = false; optOrder = {};
+        deadline = new Date(data.deadline).getTime();
+        $("title").textContent = test.title;
+        renderExam();
+        if (hasPhotoEssay()) essRefresh().then(updateCounts).catch(() => {});
+        examGuard?.setSwapped(true);
+        swapping = false;
+        swapBanner();
+        await examNotice({ icon: "🛟", title: "Sınağın dəyişdirildi", danger: true, button: "Başa düşdüm, davam edirəm",
+          html: `Sən <b>${info.away} saniyə</b> sınaqdan çıxdın və qayıdan kimi <b>${info.secs} saniyədə ${info.answers} sual</b> cavabladın.<br><br>` +
+                "Ona görə sınağın <b>başqa (ehtiyat) sınaqla əvəz olundu</b>, əvvəlki cavabların silindi. Vaxt davam edir.<br><br>" +
+                "⛔ <b>Yenidən sınaqdan çıxsan, cavabların təhvil veriləcək və hesabın bloklanacaq.</b>" });
+      } else {
+        swapping = false;
+        if (dirty) save();
+        if (res && !res.ignored) await examNotice({ icon: "⚠️", title: "Qeyd olundu",
+          html: "Sınaqdan uzun müddət çıxıb, qayıdan kimi çox tez cavablar yazdın. Bu, müəllimə bildirildi." });
+      }
+    }
+    let blocking = false;
+    async function onLeaveAgain(info) {
+      if (submitted || blocking || !attempt) return;
+      blocking = true; swapping = true;
+      clearTimeout(saveTimer);
+      for (let i = 0; i < 40 && saving; i++) await new Promise((r) => setTimeout(r, 200));
+      let ok = false;
+      for (let i = 0; i < 30 && !ok; i++) {
+        const { error } = await sb.rpc("exam_block", { p_attempt: attempt.attempt_id, p_answers: answers, p_info: `${info.away} san çıxdı` });
+        if (!error) ok = true; else await new Promise((r) => setTimeout(r, 2000));
+      }
+      submitted = true;
+      clearInterval(tick); clearInterval(pingTimer);
+      guard?.stop(); examGuard?.stop();
+      document.querySelector(".exam-wm")?.remove();
+      document.querySelector(".swap-banner")?.remove();
+      try { localStorage.removeItem(ansKey(attempt)); } catch {}
+      app.innerHTML = card('<div class="center"><div style="font-size:3rem">🔒</div><h1 style="font-size:1.4rem">Hesabın bloklandı</h1><p class="muted">Ehtiyat sınaqdan sonra yenə sınaqdan çıxdın. Cavabların təhvil verildi. Hesabını yalnız müəllim aça bilər.</p></div>');
+      await examNotice({ icon: "🔒", title: "Hesabın bloklandı", danger: true, button: "Bağla",
+        html: "Ehtiyat sınaqdan sonra <b>yenə sınaqdan çıxdın</b>. Cavabların təhvil verildi və hesabın bloklandı. Hesabını yalnız müəllim aça bilər." });
+      try { await sb.auth.signOut(); } catch {}
+      location.href = "login.html";
     }
 
     // ================= Təhvil =================
@@ -561,7 +649,7 @@
         app.innerHTML = card(`<h1 style="font-size:1.3rem">İnternet problemi</h1><p class="muted">Cavabların avtomatik yadda saxlanılıb. İnternet qayıdanda səhifəni yenilə — sınaq avtomatik təhvil veriləcək.</p><button class="btn btn-primary" onclick="location.reload()">Yenilə</button>`);
         return;
       }
-      try { localStorage.removeItem(`wd_ans_${attempt.attempt_id}`); } catch {}
+      try { localStorage.removeItem(ansKey(attempt)); localStorage.removeItem(`wd_ans_${attempt.attempt_id}`); } catch {}
       $("timer").classList.add("hidden"); $("submit").classList.add("hidden"); $("save-state").textContent = "";
       $("back").classList.remove("hidden");
       showDone({ status: res.pending_essay ? "submitted" : "graded", show_score: res.show, score: res.score, total: res.total, released: false }, auto);
@@ -728,7 +816,7 @@
       myVariant = data.variant || "A";
       const secs = sectionScores(data.sections, data.questions, det, data.essay_score);
       app.innerHTML = `<div class="container" style="max-width:760px">
-        <div class="card" style="margin-bottom:12px"><h1 style="font-size:1.35rem">${esc(data.title)}${data.variant ? ` <span class="var-pill">${esc(data.variant)}</span>` : ""}</h1>
+        <div class="card" style="margin-bottom:12px"><h1 style="font-size:1.35rem">${esc(data.title)}${data.variant ? ` <span class="var-pill">${data.variant === "R" ? "🛟 Ehtiyat" : esc(data.variant)}</span>` : ""}</h1>
         <div class="big-score" style="text-align:left">${fmtNum(data.score)}<span>/ ${fmtNum(data.total)}</span></div>
         ${secs.length ? `<div class="sec-bars">${secs.map(secBar).join("")}</div>` : ""}
         ${downloadHtml()}</div>

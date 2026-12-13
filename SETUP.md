@@ -103,6 +103,8 @@ Supabase → **SQL Editor** → **New query** → aşağıdakı faylları **ard�
 38. `supabase/42-hardening.sql` — əlavə təhlükəsizlik: daxil olmamış adamın (açıq açarla) cədvəllərə qalan köhnə icazələri silinir
 39. `supabase/43-owner.sql` — gizli baş admin: Admin panel → 👑 Adminlər bölməsindən istənilən şagirdi admin etmək / adminlikdən çıxarmaq (bu bölməni yalnız baş admin görür)
 40. `supabase/44-goals.sql` — 🎯 Hədəfim: şagird universitet, ixtisas və hədəf ballarını (700 / 300 / ingilis dili 100) seçir; müəllim Admin panel → 🎯 Hədəflər-də görür
+41. `supabase/45-proctor.sql` — nəzarət qeydləri üçün cədvəl (hələ istifadə olunmur)
+42. `supabase/46-reserve-swap.sql` — 🛟 Ehtiyat PDF: 45+ san çıxıb, qayıdan kimi 2 dəq-də 5+ sual cavablayanın sınağı ehtiyat PDF-ə keçirilir, cavabları silinir; yenə çıxsa — bloklanır. Sınaqdan adi çıxış artıq bloklamır, yalnız qeyd olunur
 
 Hər dəfə: GitHub-da faylı aç → **Copy raw file** → Supabase-ə yapışdır → **Run** → "Success".
 

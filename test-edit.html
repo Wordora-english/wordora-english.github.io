@@ -137,6 +137,13 @@ Write about your favourite hobby.
         <button type="button" class="btn btn-ghost btn-sm" id="add-variant" style="margin-top:12px">+ Variant əlavə et</button>
       </section>
 
+      <section class="card" style="margin-bottom:16px;border:2px solid #f0c36b" id="reserve-box">
+        <h2 style="font-size:1.15rem">🛟 Ehtiyat PDF <span class="muted small" style="font-weight:500">(köçürən şagird üçün)</span></h2>
+        <p class="muted small" style="margin:.2rem 0 12px">Şagird <b>45 saniyədən çox</b> sınaqdan çıxıb, qayıdan kimi <b>2 dəqiqədə 5 və ya daha çox sual</b> cavablasa, onun sınağı avtomatik <b>bu PDF ilə əvəz olunur</b> və cavabları silinir (vaxt davam edir). Bundan sonra yenə çıxsa — cavabları təhvil verilir və <b>hesabı bloklanır</b>. Bu PDF-i başqa şagirdlər görmür. Sual sayı, tipləri və ballar A ilə eyni olmalıdır. Ehtiyat PDF olmasa, şübhəli hal yalnız qeyd olunur və sizə bildirilir.</p>
+        <div id="reserve" class="grid" style="gap:12px"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="add-reserve" style="margin-top:12px">+ Ehtiyat PDF əlavə et</button>
+      </section>
+
       <section class="card" style="margin-bottom:16px" id="files-box">
         <h2 style="font-size:1.15rem">4. Esse şəkli, yükləmə və fayllar</h2>
         <div id="cleaned-note" class="hidden small" style="background:var(--soft);padding:.5rem .7rem;border-radius:10px;margin-bottom:10px"></div>
@@ -244,18 +251,21 @@ Write about your favourite hobby.
     }
     function renderVariants() {
       readVariantsSafe();
-      $("variants").innerHTML = variants.map((v) => `
+      const vHtml = (v) => `
         <div class="variant" data-code="${v.code}">
-          <div class="variant-head"><b>${v.code} variantı</b><button type="button" class="btn btn-bad btn-sm" data-vdel="${v.code}">Sil</button></div>
+          <div class="variant-head"><b>${v.code === "R" ? "🛟 Ehtiyat PDF" : `${v.code} variantı`}</b><button type="button" class="btn btn-bad btn-sm" data-vdel="${v.code}">Sil</button></div>
           <div class="row2">
             <div class="field"><label>PDF</label><input type="file" class="v-pdf" accept="application/pdf,.pdf">
               <div class="hint">${v.pdf_path ? "✓ PDF yüklənib. Dəyişmək üçün yeni fayl seç." : "Bu variantın sınaq faylı."}</div></div>
             <div class="field"><label>🎧 Dinləmə (istəyə görə)</label><input type="file" class="v-audio" accept="audio/*,.mp3,.m4a,.wav,.ogg">
               <div class="hint">${v.audio_path ? `✓ Öz dinləməsi var. <label class="chk" style="display:inline-flex;padding:.1rem .4rem"><input type="checkbox" class="v-adel"> sil</label>` : "Seçməsən, A variantının dinləməsi istifadə olunur."}</div></div>
           </div>
-          <div class="field" style="margin:0"><label>${v.code} variantının cavabları</label>
+          <div class="field" style="margin:0"><label>${v.code === "R" ? "Ehtiyat PDF-in" : `${v.code} variantının`} cavabları</label>
             <textarea style="min-height:70px;font-family:ui-monospace,Menlo,Consolas,monospace" placeholder="1 B, 2 D, 3 A, 4 ABBA, ... 10 went, 26 esse">${esc(v.keytext || "")}</textarea></div>
-        </div>`).join("");
+        </div>`;
+      $("variants").innerHTML = variants.filter((v) => v.code !== "R").map(vHtml).join("");
+      $("reserve").innerHTML = variants.filter((v) => v.code === "R").map(vHtml).join("");
+      $("add-reserve").classList.toggle("hidden", variants.some((v) => v.code === "R"));
       $("add-variant").textContent = nextCode() ? `+ ${nextCode()} variantı əlavə et` : "Maksimum variant sayı";
       $("add-variant").disabled = !nextCode();
     }
@@ -264,15 +274,16 @@ Write about your favourite hobby.
     // Variantın açarını yoxla: hər sual üçün cavab, tip A ilə uyğun
     function variantKey(v) {
       const { key, errors } = parseKey(v.keytext || "");
-      const out = {}, errs = errors.map((e) => `${v.code}: ${e}`);
+      const C = v.code === "R" ? "Ehtiyat PDF" : v.code;
+      const out = {}, errs = errors.map((e) => `${C}: ${e}`);
       const byN = Object.fromEntries(rows.map((r) => [r.n, r]));
-      for (const n of Object.keys(key).map(Number)) if (!byN[n]) errs.push(`${v.code} variantında ${n}-ci sual var, A-da yoxdur`);
+      for (const n of Object.keys(key).map(Number)) if (!byN[n]) errs.push(`${C} variantında ${n}-ci sual var, A-da yoxdur`);
       for (const r of rows) {
         if (r.type === "essay") continue;
         const a = (key[r.n] ?? "").toString().trim();
-        if (!a) { errs.push(`${v.code} variantı: ${r.n}-ci sualın cavabı yoxdur`); continue; }
-        if (r.type === "choice" && !(a.length === 1 && (r.options || "ABCDE").includes(a.toUpperCase()))) errs.push(`${v.code}: ${r.n}-ci sual test sualıdır — bir hərf yaz (${r.options})`);
-        else if (r.type === "multi" && !(a.length === (r.key || "").length && /^[A-Za-z]+$/.test(a))) errs.push(`${v.code}: ${r.n}-ci sual ${(r.key || "").length} hissəlidir`);
+        if (!a) { errs.push(`${C}: ${r.n}-ci sualın cavabı yoxdur`); continue; }
+        if (r.type === "choice" && !(a.length === 1 && (r.options || "ABCDE").includes(a.toUpperCase()))) errs.push(`${C}: ${r.n}-ci sual test sualıdır — bir hərf yaz (${r.options})`);
+        else if (r.type === "multi" && !(a.length === (r.key || "").length && /^[A-Za-z]+$/.test(a))) errs.push(`${C}: ${r.n}-ci sual ${(r.key || "").length} hissəlidir`);
         out[r.n] = r.type === "open" ? a : a.toUpperCase();
       }
       return { key: out, errs };
@@ -291,6 +302,7 @@ Write about your favourite hobby.
       $("pdf-key-box").classList.toggle("hidden", m === "online");
       $("pdf-key-btns").classList.toggle("hidden", m === "online");
       $("variants-box").classList.toggle("hidden", m === "online");
+      $("reserve-box").classList.toggle("hidden", m === "online");
       paperUi();
       $("shuffle-wrap").classList.toggle("hidden", m !== "online");
       $("shuffle-hint").classList.toggle("hidden", m !== "online");
@@ -381,7 +393,7 @@ Write about your favourite hobby.
         const vk = variantKey(v);
         vErrs.push(...vk.errs); vKeys[v.code] = vk.key;
         const f = document.querySelector(`.variant[data-code="${v.code}"] .v-pdf`)?.files[0];
-        if (!f && !v.pdf_path && !$("is-paper").checked) vErrs.push(`${v.code} variantının PDF-ini seç`);
+        if (!f && !v.pdf_path && !$("is-paper").checked) vErrs.push(v.code === "R" ? "Ehtiyat PDF faylını seç" : `${v.code} variantının PDF-ini seç`);
         if (f && f.size > 50 * 1048576) vErrs.push(`${v.code} variantının PDF-i 50 MB-dan böyükdür`);
       }
       if (vErrs.length) { $("parse-msg").textContent = vErrs.slice(0, 6).join(" · "); $("parse-msg").classList.remove("hidden"); $("variants-box").scrollIntoView({ behavior: "smooth" }); return toast(vErrs[0], "err"); }
@@ -451,7 +463,7 @@ Write about your favourite hobby.
             if (va) removePaths.push(va);
             va = apath;
           } else if (v.audioDel && va) { removePaths.push(va); va = null; }
-          vOut.push({ code: v.code, pdf_path: vp, audio_path: va });
+          vOut.push({ code: v.code, pdf_path: vp, audio_path: va, ...(v.code === "R" ? { reserve: true } : {}) });
         }
         for (const old of current?.variants || []) {   // silinmiş variantların faylları
           if (!vOut.some((x) => x.code === old.code)) removePaths.push(old.pdf_path, old.audio_path);
@@ -571,6 +583,22 @@ Write about your favourite hobby.
         variants.push({ code, pdf_path: null, audio_path: null, keytext: "" });
         renderVariants();
         document.querySelector(`.variant[data-code="${code}"] textarea`)?.focus();
+      });
+      $("add-reserve").addEventListener("click", () => {
+        document.querySelectorAll(".qrow[data-i]").forEach(readRow);
+        if (!rows.length) return toast("Əvvəlcə A variantının cavab kartını yarat", "err");
+        readVariants();
+        if (variants.some((v) => v.code === "R")) return;
+        variants.push({ code: "R", pdf_path: null, audio_path: null, keytext: "", reserve: true });
+        renderVariants();
+        document.querySelector('.variant[data-code="R"] textarea')?.focus();
+      });
+      $("reserve").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-vdel]"); if (!b) return;
+        if (!confirm("Ehtiyat PDF silinsin?")) return;
+        readVariants();
+        variants = variants.filter((v) => v.code !== "R");
+        renderVariants();
       });
       $("variants").addEventListener("click", async (e) => {
         const b = e.target.closest("[data-vdel]"); if (!b) return;

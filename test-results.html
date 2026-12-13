@@ -71,10 +71,14 @@
     let fileInfo = null, essByAttempt = {}, essUrls = {};   // sınaq faylları və esse şəkilləri
     let allStudents = [], pf = { edit: null, user: "", name: "", cls: "", variant: "A", text: "" };   // kağız forması
     const isPaper = () => !!test?.is_paper;
-    const hasVar = () => (test.variants || []).length > 0;
-    const varCodes = () => ["A", ...(test.variants || []).map((v) => v.code)];
+    // "R" — ehtiyat PDF (köçürən şagird üçün); başlanğıcda heç kimə verilmir
+    const hasVar = () => (test.variants || []).some((v) => v.code !== "R") || attempts.some((a) => a.variant === "R");
+    const varCodes = () => ["A", ...(test.variants || []).map((v) => v.code).filter((c) => c !== "R" || attempts.some((a) => a.variant === "R"))];
+    const vLabel = (c) => (c === "R" ? "🛟 Ehtiyat" : `${c} variantı`);
     const keyOf = (a) => (a?.variant && a.variant !== "A" && vkeys[a.variant]) || key;
-    const varPill = (a) => (hasVar() ? ` <span class="var-pill" title="Variant">${esc(a.variant || "A")}</span>` : "");
+    const varPill = (a) => (a.swapped_at ? ` <span class="pill" style="background:#7a2e0e;color:#fff" title="${esc(swapTip(a))}">🛟 Ehtiyat PDF-ə keçirildi</span>` : "") +
+      (hasVar() && a.variant !== "R" ? ` <span class="var-pill" title="Variant">${esc(a.variant || "A")}</span>` : "");
+    const swapTip = (a) => { const i = a.swap_info || {}; return `${formatDate(a.swapped_at)} · ${i.away || "?"} san çıxdı, qayıdandan sonra ${i.secs || "?"} saniyədə ${i.answers || "?"} sual cavabladı · əvvəlki variant: ${i.from || "A"}, silinən cavab sayı: ${Object.keys(i.answers_before || {}).length}`; };
     let openIds = new Set(), rendered = false;
 
     const total = () => (test.questions || []).reduce((s, q) => s + (Number(q.points) || 0), 0);
@@ -206,13 +210,13 @@
           <div class="card" style="margin-bottom:8px">${classSections(done)}</div>` : ""}
 
         <div class="section-title"><h2>Sual analizi</h2><span class="muted small">neçə faiz düzgün cavablayıb</span></div>
-        ${hasVar() ? `<div class="tabs" id="an-var" style="margin-bottom:10px">${varCodes().map((c) => `<button class="tab ${c === anVar ? "active" : ""}" data-anvar="${c}">${c} variantı (${done.filter((a) => (a.variant || "A") === c).length})</button>`).join("")}</div>` : ""}
+        ${hasVar() ? `<div class="tabs" id="an-var" style="margin-bottom:10px">${varCodes().map((c) => `<button class="tab ${c === anVar ? "active" : ""}" data-anvar="${c}">${vLabel(c)} (${done.filter((a) => (a.variant || "A") === c).length})</button>`).join("")}</div>` : ""}
         <div class="qa">${analysis(hasVar() ? done.filter((a) => (a.variant || "A") === anVar) : done)}</div>
 
         <div class="section-title"><h2>${isPaper() ? "Cavabı daxil edilməyənlər" : "Yazmayanlar"} <span class="muted small">(${notStarted.length})</span></h2></div>
         <div class="card small">${notStarted.length ? `<div class="ns-list">${notStarted.map((s) => `<div class="ns">
             <span>${esc(s.full_name)} <span class="muted">(${esc(classLabel(s.class_name))})</span>${archive[s.id] ? ` <span class="muted">· əvvəlki: ${archive[s.id].map((x) => fmtNum(x.score ?? 0)).join(", ")}</span>` : ""}</span>
-            <span class="ns-act">${hasVar() && !isPaper() ? `<select class="var-assign" data-assign="${s.id}" title="Variant">${["", ...varCodes()].map((c) => `<option value="${c}" ${(assigns[s.id] || "") === c ? "selected" : ""}>${c ? `${c} variantı` : "Variant: avto"}</option>`).join("")}</select>` : ""}
+            <span class="ns-act">${hasVar() && !isPaper() ? `<select class="var-assign" data-assign="${s.id}" title="Variant">${["", ...varCodes().filter((c) => c !== "R")].map((c) => `<option value="${c}" ${(assigns[s.id] || "") === c ? "selected" : ""}>${c ? `${c} variantı` : "Variant: avto"}</option>`).join("")}</select>` : ""}
             ${isPaper() ? `<button class="btn btn-ghost btn-sm" data-pf-pick="${s.id}">✏️ Daxil et</button>` : retakes[s.id] ? `<span class="ns-act"><span class="pill wait">🔄 ${formatDate(retakes[s.id])} tarixinə qədər yaza bilər</span> <button class="btn btn-ghost btn-sm" data-retake-cancel="${s.id}">Ləğv et</button></span>`
               : closed ? `<button class="btn btn-ghost btn-sm" data-retake="${s.id}">🔄 Yazmağa icazə ver</button>` : ""}</span>
           </div>`).join("")}</div>${closed ? "" : `<div class="muted" style="margin-top:6px">${isPaper() ? "Saytda qeydiyyatı olan şagirdlər. Siyahıda olmayanları formada adı ilə daxil edə bilərsən." : "Sınaq hələ açıqdır — yazmayanlar özləri girib yaza bilər."}</div>`}` : "Hamı yazıb 👍"}</div>

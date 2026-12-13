@@ -38,8 +38,18 @@ export function exitFullscreen() {
 /**
  * @param {{report: (kind:string, details?:string, label?:string) => void}} guard
  */
-export function startExamGuard(guard) {
+// EHTİYAT PDF QAYDASI: 45+ saniyə çıxış → qayıdandan sonra 2 dəqiqədə 5+ sual cavablansa — şübhəli.
+export const SWAP_AWAY_SEC = 45, SWAP_WINDOW_SEC = 120, SWAP_MIN_ANSWERS = 5;
+
+/**
+ * @param {object} guard
+ * @param {{onSuspect?: (info:{away:number, kind:string, answers:number, secs:number}) => void,
+ *          onLeaveAgain?: (info:{away:number, kind:string}) => void}} [hooks]
+ *   onSuspect — 45+ san çıxışdan sonra 2 dəq-də 5+ cavab; onLeaveAgain — ehtiyat PDF-dən sonra yenə çıxdı
+ */
+export function startExamGuard(guard, hooks = {}) {
   let stopped = false, wasFs = isFs(), lastReport = 0, pausedUntil = 0, awayStart = 0, awayKind = null;
+  let swapped = false, susp = null;   // susp: {start, away, kind, set:Set}
   let afterCount = null, afterTimer = null;   // qayıdandan sonra 60 saniyədə neçə cavab yazıldı
   const timers = {};
   const shield = document.createElement("div");
@@ -111,7 +121,11 @@ export function startExamGuard(guard) {
       awayStart = 0; awayKind = null;
       if (s >= 2) {
         setTimeout(() => guard?.reportAway?.(s, kind), 2500);                  // pozuntu əvvəlcə yazılsın
-        if (kind === "hidden" || s >= 3) afterReturn();
+        if (swapped) setTimeout(() => hooks.onLeaveAgain?.({ away: s, kind }), 0);   // ehtiyat PDF-dən sonra yenə çıxdı
+        else {
+          if (s >= SWAP_AWAY_SEC) susp = { start: Date.now(), away: s, kind, set: new Set() };
+          if (kind === "hidden" || s >= 3) afterReturn();
+        }
       }
     }
 
@@ -172,7 +186,19 @@ export function startExamGuard(guard) {
   return {
     // Kameraya icazə soruşulanda brauzer öz pəncərəsini açır — bu vaxt pozuntu sayılmasın (ən çox 20 san.)
     pause(ms = 20000) { pausedUntil = Date.now() + Math.min(ms, 20000); awayStart = 0; update(); },
-    noteAnswer() { if (afterCount !== null) afterCount++; },
+    noteAnswer(n) {
+      if (afterCount !== null) afterCount++;
+      if (!susp || swapped || stopped) return;
+      const secs = Math.round((Date.now() - susp.start) / 1000);
+      if (secs > SWAP_WINDOW_SEC) { susp = null; return; }
+      if (n != null) susp.set.add(String(n));
+      if (susp.set.size >= SWAP_MIN_ANSWERS) {
+        const info = { away: susp.away, kind: susp.kind, answers: susp.set.size, secs };
+        susp = null;
+        hooks.onSuspect?.(info);
+      }
+    },
+    setSwapped(v = true) { swapped = !!v; susp = null; },
     resume() { pausedUntil = 0; update(); },
     stop() {
       flushAfter();
