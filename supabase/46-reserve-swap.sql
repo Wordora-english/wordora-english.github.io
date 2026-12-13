@@ -53,7 +53,8 @@ as $$
 $$;
 revoke execute on function public.test_has_reserve(public.tests) from public, anon, authenticated;
 
--- Sınaqdan çıxış: artıq xəbərdarlıq/blok yox, yalnız qeydcreate or replace function public.report_violation(p_kind text, p_details text default null, p_page text default null,
+-- Sınaqdan çıxış: artıq xəbərdarlıq/blok yox, yalnız qeyd
+create or replace function public.report_violation(p_kind text, p_details text default null, p_page text default null,
                                                    p_happened_at timestamptz default null, p_offline boolean default false)
 returns json
 language plpgsql security definer set search_path = ''
