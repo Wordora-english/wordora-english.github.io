@@ -42,6 +42,7 @@
     let offset = 0, deadline = 0, tick = null, pingTimer = null, dirty = false, saving = false, submitted = false;
     let wakeLock = null;
     let swapping = false;   // ehtiyat PDF-ə keçid gedir — köhnə cavablar serverə yazılmasın
+    const hasReserve = () => (test?.variants || []).some((v) => v.code === "R" && v.pdf_path);
     const ansKey = (a) => `wd_ans_${a.attempt_id}${a.variant === "R" ? "_R" : ""}`;
 
     const card = (html) => `<div class="card narrow" style="margin:24px auto;max-width:620px">${html}</div>`;
@@ -98,11 +99,12 @@
         <ul class="rules">
           <li>⏱ Taymer "Başla" basan kimi işə düşür və dayanmır. Vaxt bitəndə cavablar <b>avtomatik təhvil verilir</b>.</li>
           <li>💾 Cavabların avtomatik yadda saxlanılır. İnternet kəsilsə və ya səhifə bağlansa, qayıdıb davam edə bilərsən.</li>
-          <li>🚫 <b>Başqa tab, proqram və ya pəncərəyə keçmək</b>, F12 və ekran şəkli <b>pozuntu sayılır</b> — xəbərdarlıq gəlir, limitdən sonra hesab bloklanır.</li>
+          ${hasReserve() ? `<li>🚫 <b>Başqa tab, proqram və ya pəncərəyə keçmək</b> qeyd olunur və müəllimə bildirilir. F12 və ekran şəkli <b>pozuntu sayılır</b> — limitdən sonra hesab bloklanır.</li>`
+            : `<li>🚫 <b>Başqa tab, proqram və ya pəncərəyə keçmək</b>, F12 və ekran şəkli <b>pozuntu sayılır</b> — xəbərdarlıq gəlir, limitdən sonra hesab bloklanır.</li>`}
           <li>⛶ Sınaq <b>tam ekranda</b> açılır. Tam ekrandan çıxsan, suallar gizlənir.</li>
           <li>📱 <b>Üzən pəncərə, yan panel (Edge panel), ekranı bölmək</b>, Gemini və digər köməkçilər — hamısı pozuntudur. Başqa proqrama toxunan kimi suallar ekrandan silinir.</li>
           <li>🔔 Sınaqdan əvvəl bildirişləri sustur və ekranı kilidləmə.</li>
-          <li>🛟 <b>45 saniyədən çox</b> sınaqdan çıxıb, qayıdan kimi <b>2 dəqiqədə 5 və ya daha çox sual</b> cavablasan, sınağın <b>başqa sınaqla əvəz olunur</b> və cavabların silinir. Bundan sonra yenə çıxsan, <b>hesabın bloklanır</b>.</li>
+          ${hasReserve() ? `<li>🛟 <b>45 saniyədən çox</b> sınaqdan çıxıb, qayıdan kimi <b>2 dəqiqədə 5 və ya daha çox sual</b> cavablasan, sınağın <b>başqa sınaqla əvəz olunur</b> və cavabların silinir. Bundan sonra yenə çıxsan, <b>hesabın bloklanır</b>.</li>` : ""}
           <li>1️⃣ Sınağı yalnız <b>bir dəfə</b> yaza bilərsən.</li>
           ${hasPhotoEssay() ? `<li>✍️ <b>Esse dəftərdə yazılır.</b> Sınaq gedərkən onun şəklini saytın içindəki kamera ilə çəkib göndərirsən. Təhvil verəndən sonra şəkil göndərmək <b>olmur</b>. Dəftər və qələm hazır olsun.</li>` : ""}
         </ul>
@@ -150,7 +152,8 @@
       if (hasPhotoEssay()) essRefresh().then(updateCounts).catch(() => {});
       guard = startGuard({ me, page: `sınaq: ${test.title}`.slice(0, 120), tabSwitch: true, onBlocked: () => (location.href = "portal.html") });
       if (me.role !== "admin") {
-        examGuard = startExamGuard(guard, { onSuspect, onLeaveAgain });
+        // Ehtiyat PDF qaydası yalnız müəllim sınağa ehtiyat PDF qoyubsa işləyir; yoxdursa — köhnə qayda (çıxış = pozuntu)
+        examGuard = startExamGuard(guard, hasReserve() ? { onSuspect, onLeaveAgain } : {});
         if (data.swapped) { examGuard.setSwapped(true); swapBanner(); }
       }
       if (me.role !== "admin") addWatermark();
