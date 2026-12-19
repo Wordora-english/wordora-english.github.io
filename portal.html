@@ -332,6 +332,19 @@
     }
 
     // ---------- 🎯 Hədəfim ----------
+    // 💡 İdeya müsabiqəsi (25 dekabra qədər; qalib seçiləndən sonra 15 yanvara qədər göstərilir)
+    async function loadIdea() {
+      const box = document.getElementById("idea-box"); if (!box) return;
+      const { data, error } = await sb.rpc("ideas_info");
+      if (error || !data) { box.remove(); return; }
+      const w = data.winner, n = (data.mine || []).length;
+      if (!data.open && !(w && Date.now() < new Date("2027-01-15T00:00:00+04:00").getTime())) { box.remove(); return; }
+      const days = Math.max(0, Math.ceil((new Date(data.deadline).getTime() - Date.now()) / 864e5));
+      box.innerHTML = w && !data.open
+        ? `<a class="card goal-card idea-card" href="ideas.html"><span class="gi">🏆</span><span style="flex:1;min-width:0"><b>İdeya müsabiqəsinin qalibi: ${esc(w.name)}</b><span class="muted small">“${esc(w.body.slice(0, 90))}${w.body.length > 90 ? "…" : ""}”</span></span><span class="muted">›</span></a>`
+        : `<a class="card goal-card idea-card" href="ideas.html"><span class="gi">💡</span><span style="flex:1;min-width:0"><b>İdeya müsabiqəsi — sayta nə əlavə edək?</b><span class="muted small">Ən yaxşı ideya Yeni ildə sayta qoyulacaq, sahibinə <b>2 AZN kontur</b> 🎁 · ${days ? `${days} gün qalıb` : "bu gün son gündür"}${n ? ` · sən ${n}/${data.limit} yazmısan` : ""}</span></span><span class="btn btn-primary btn-sm">${n ? "Bax →" : "Yaz →"}</span></a>`;
+    }
+
     async function loadGoal() {
       const box = document.getElementById("goal-box"); if (!box) return;
       const { data, error } = await sb.rpc("my_goal");
@@ -519,6 +532,7 @@
 
         ${me.class_name === "Magistratura" ? "" : '<div id="exam-cd"></div>'}
         <div id="goal-box"></div>
+        <div id="idea-box"></div>
         <a class="card daily-card hidden" href="practice.html" id="daily-card"></a>
         <a class="card bank-card hidden" href="bank.html" id="bank-card"></a>
         <div id="install-box" style="margin-bottom:12px"></div>
@@ -574,6 +588,7 @@
       renderInstall();
       loadWotd();
       loadGoal();
+      loadIdea();
       loadQuick(); loadGroups(); loadLiveMe(); loadVideo(); loadDaily(); loadBank(); loadTopics(); loadPush();
       if (me.class_name !== "Magistratura") loadRank();   // magistrantlar üçün reytinq yoxdur
       addEventListener("wd-installable", renderInstall);

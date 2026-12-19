@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İdeyalar — Admin — Wordora</title>
+  <meta name="theme-color" content="#0e1f3d">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("wd_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <style>
+    .kp { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kp div { background: var(--soft); border-radius: 16px; padding: 12px 14px; }
+    .kp b { display: block; font-family: var(--display); font-size: 1.6rem; }
+    .kp span { font-size: .82rem; color: var(--muted); }
+    .idea { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; background: var(--card); }
+    .idea.star { border-color: #f5b400; }
+    .idea.win { border: 2px solid #f5b400; background: var(--soft); }
+    .idea p { margin: .4rem 0 .6rem; white-space: pre-wrap; word-break: break-word; font-size: 1.02rem; }
+    .idea .who { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .86rem; color: var(--muted); }
+    .idea .who b { color: var(--text); }
+    .idea .act { display: flex; gap: 6px; flex-wrap: wrap; }
+    .idea .note { width: 100%; margin-top: 8px; font: inherit; font-size: .88rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="index.html"><img src="assets/img/logo-icon.png" alt=""><span>WORD<span class="ora">ORA</span></span></a>
+      <nav class="topbar-actions"><a class="btn btn-ghost btn-sm" href="admin.html">← Admin panel</a></nav>
+    </div>
+  </header>
+  <main class="container" id="app" style="max-width:860px"><div class="spinner"></div></main>
+
+  <script type="module">
+    import { sb, configured, getMyProfile, esc, translateError, toast, classLabel, formatDate } from "./assets/js/app.js";
+    const app = document.getElementById("app");
+    let rows = [], filter = "all";
+    const DEADLINE = new Date("2026-12-25T23:59:59+04:00");
+
+    function render() {
+      const list = rows.filter((r) => filter === "all" || (filter === "star" ? r.star || r.winner : r.winner));
+      const people = new Set(rows.map((r) => r.code)).size, win = rows.find((r) => r.winner);
+      const open = Date.now() <= DEADLINE.getTime();
+      app.innerHTML = `
+        <h1 style="margin:.2rem 0">💡 İdeya müsabiqəsi</h1>
+        <p class="muted" style="margin:0 0 14px">${open ? `Qəbul açıqdır — <b>25 dekabr 23:59</b>-a qədər. Şagirdlər portalda kartı görür.` : "Qəbul bitib."} Hər şagird ən çox 3 ideya yaza bilər. Qalib: 2 AZN kontur + ideya Yeni ildə sayta əlavə olunur.</p>
+        <div class="kp"><div><b>${rows.length}</b><span>ideya</span></div><div><b>${people}</b><span>şagird</span></div><div><b>${rows.filter((r) => r.star).length}</b><span>⭐ seçilmiş</span></div><div><b>${win ? "🏆" : "—"}</b><span>${win ? esc(win.name) : "qalib seçilməyib"}</span></div></div>
+        <div class="tabs" style="margin-bottom:12px">
+          <button class="tab ${filter === "all" ? "active" : ""}" data-f="all">Hamısı (${rows.length})</button>
+          <button class="tab ${filter === "star" ? "active" : ""}" data-f="star">⭐ Seçilmişlər</button>
+          <button class="tab ${filter === "win" ? "active" : ""}" data-f="win">🏆 Qalib</button>
+          <button class="tab" id="copy">📋 Hamısını kopyala</button>
+        </div>
+        ${list.length ? list.map((r) => `<div class="idea ${r.winner ? "win" : r.star ? "star" : ""}" data-id="${r.id}">
+            <div class="who"><span><b>${esc(r.name)}</b> · ${esc(classLabel(r.class))} · ${esc(r.code || "")}</span><span>${formatDate(r.at)}</span></div>
+            <p>${r.winner ? "🏆 " : r.star ? "⭐ " : ""}${esc(r.body)}</p>
+            <div class="act">
+              <button class="btn btn-ghost btn-sm" data-star>${r.star ? "★ Ulduzu götür" : "☆ Ulduz qoy"}</button>
+              <button class="btn ${r.winner ? "btn-ghost" : "btn-primary"} btn-sm" data-win>${r.winner ? "Qalibliyi ləğv et" : "🏆 Qalib seç"}</button>
+              <button class="btn btn-ghost btn-sm" data-del style="margin-left:auto">Sil</button>
+            </div>
+            <input class="note" data-note placeholder="Qeyd (yalnız sən görürsən)" value="${esc(r.note || "")}">
+          </div>`).join("") : '<div class="card empty">Hələ ideya yoxdur.</div>'}`;
+      app.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { filter = b.dataset.f; render(); }));
+      document.getElementById("copy").addEventListener("click", async () => {
+        const txt = rows.map((r, i) => `${i + 1}. ${r.body}\n   — ${r.name} (${classLabel(r.class)})${r.winner ? " 🏆" : r.star ? " ⭐" : ""}`).join("\n\n");
+        try { await navigator.clipboard.writeText(txt); toast("Kopyalandı", "ok"); } catch { toast("Kopyalamaq olmadı", "err"); }
+      });
+      app.querySelectorAll(".idea").forEach((el) => {
+        const id = Number(el.dataset.id), r = rows.find((x) => x.id === id);
+        el.querySelector("[data-star]").addEventListener("click", () => mark(id, { p_star: !r.star }));
+        el.querySelector("[data-win]").addEventListener("click", () => {
+          if (!r.winner && !confirm(`"${r.name}" qalib seçilsin? Şagirdlər qalibi və ideyanı görəcək.`)) return;
+          mark(id, { p_winner: !r.winner });
+        });
+        el.querySelector("[data-del]").addEventListener("click", async () => {
+          if (!confirm("Bu ideya həmişəlik silinsin?")) return;
+          const { error } = await sb.rpc("admin_idea_delete", { p_id: id });
+          if (error) return toast(translateError(error), "err");
+          load();
+        });
+        el.querySelector("[data-note]").addEventListener("change", (e) => mark(id, { p_note: e.target.value }, true));
+      });
+    }
+    async function mark(id, args, quiet) {
+      const { error } = await sb.rpc("admin_idea_mark", { p_id: id, ...args });
+      if (error) return toast(translateError(error), "err");
+      if (quiet) { toast("Qeyd saxlanıldı", "ok"); const r = rows.find((x) => x.id === id); if (r) r.note = args.p_note; return; }
+      load();
+    }
+    async function load() {
+      const { data, error } = await sb.rpc("admin_ideas");
+      if (error) { app.innerHTML = `<div class="card empty">${esc(translateError(error))}</div>`; return; }
+      rows = data || []; render();
+    }
+    (async () => {
+      if (!configured) { app.innerHTML = '<div class="card empty">Sayt hələ bazaya qoşulmayıb.</div>'; return; }
+      const me = await getMyProfile().catch(() => null);
+      if (!me) { location.href = "login.html"; return; }
+      if (me.role !== "admin") { location.href = "ideas.html"; return; }
+      load();
+    })();
+  </script>
+</body>
+</html>

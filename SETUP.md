@@ -106,6 +106,7 @@ Supabase → **SQL Editor** → **New query** → aşağıdakı faylları **ard�
 41. `supabase/45-proctor.sql` — nəzarət qeydləri üçün cədvəl (hələ istifadə olunmur)
 42. `supabase/46-reserve-swap.sql` — 🛟 Ehtiyat PDF: 45+ san çıxıb, qayıdan kimi 2 dəq-də 5+ sual cavablayanın sınağı ehtiyat PDF-ə keçirilir, cavabları silinir; yenə çıxsa — bloklanır. Sınaqdan adi çıxış artıq bloklamır, yalnız qeyd olunur
 43. `supabase/47-reserve-optional.sql` — ehtiyat PDF qaydası istəyə görə: ehtiyat PDF qoyulmayan sınaqda köhnə qayda (çıxış = pozuntu, limitdən sonra blok)
+44. `supabase/48-ideas.sql` — 💡 İdeya müsabiqəsi: şagird 25 dekabra qədər 3 ideya yazır; müəllim Admin panel → 💡 İdeyalar-da ulduz qoyur və qalibi seçir
 
 Hər dəfə: GitHub-da faylı aç → **Copy raw file** → Supabase-ə yapışdır → **Run** → "Success".
 

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İdeya müsabiqəsi — Wordora</title>
+  <meta name="theme-color" content="#0e1f3d">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("wd_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <style>
+    .i-hero { text-align: center; padding: 26px 18px 22px; border-radius: 24px; color: #fff; margin: 6px 0 16px; position: relative; overflow: hidden;
+      background: radial-gradient(120% 90% at 50% 0%, #4b3fd6 0%, #2a227f 55%, #141048 100%); }
+    .i-hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 15% 20%, rgba(255,255,255,.18) 0 2px, transparent 3px), radial-gradient(circle at 80% 30%, rgba(255,255,255,.15) 0 2px, transparent 3px), radial-gradient(circle at 60% 80%, rgba(255,255,255,.12) 0 2px, transparent 3px); background-size: 120px 120px; pointer-events: none; }
+    .i-hero .big { font-size: 3rem; line-height: 1; }
+    .i-hero h1 { margin: .3rem 0 .2rem; font-size: clamp(1.6rem, 6vw, 2.3rem); color: #fff; }
+    .i-hero p { margin: 0 auto; max-width: 520px; opacity: .92; }
+    .cd { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+    .cd div { background: rgba(255,255,255,.14); border-radius: 14px; padding: 8px 10px; min-width: 64px; }
+    .cd b { display: block; font-family: var(--display); font-size: 1.6rem; line-height: 1.1; }
+    .cd span { font-size: .72rem; opacity: .85; }
+    .prize { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .prize > div { border-radius: 18px; padding: 14px; background: var(--soft); }
+    .prize .ic { font-size: 1.8rem; }
+    .prize b { display: block; font-family: var(--display); font-size: 1.05rem; margin: .2rem 0; }
+    .prize span { font-size: .86rem; color: var(--muted); }
+    .prize .gold { background: linear-gradient(135deg, #fff4d1, #ffe08a); color: #4a3500; }
+    .prize .gold span { color: #6b5200; }
+    [data-theme="dark"] .prize .gold { background: linear-gradient(135deg, #5a4610, #8a6a12); color: #fff3c4; }
+    [data-theme="dark"] .prize .gold span { color: #f3e2a6; }
+    .i-form textarea { width: 100%; min-height: 120px; resize: vertical; font: inherit; }
+    .i-meta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 6px 0 10px; font-size: .86rem; color: var(--muted); }
+    .dots { display: inline-flex; gap: 5px; vertical-align: middle; }
+    .dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--line); display: inline-block; }
+    .dots i.on { background: #7b4fe0; }
+    .mine { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .mine li { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+    .mine li p { margin: 0; flex: 1; white-space: pre-wrap; word-break: break-word; }
+    .mine li small { display: block; color: var(--muted); margin-top: 4px; }
+    .mine li.win { border: 2px solid #f5b400; background: var(--soft); }
+    .ex { font-size: .86rem; color: var(--muted); margin: 0 0 8px; }
+    .ex button { border: 1px dashed var(--line); background: transparent; color: inherit; border-radius: 99px; padding: 3px 10px; margin: 3px 2px; cursor: pointer; font: inherit; font-size: .82rem; }
+    .winner { text-align: center; padding: 22px 18px; border-radius: 22px; margin-bottom: 16px; border: 2px solid transparent;
+      background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(135deg, #f5b400, #7b4fe0) border-box; }
+    .winner .big { font-size: 2.6rem; }
+    .winner blockquote { margin: .6rem auto; max-width: 540px; font-size: 1.08rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="index.html"><img src="assets/img/logo-icon.png" alt=""><span>WORD<span class="ora">ORA</span></span></a>
+      <nav class="topbar-actions"><a class="btn btn-ghost btn-sm" href="portal.html">← Portal</a></nav>
+    </div>
+  </header>
+  <main class="container" id="app" style="max-width:720px"><div class="spinner"></div></main>
+
+  <script type="module">
+    import { sb, configured, getMyProfile, esc, translateError, toast, classLabel, formatDate } from "./assets/js/app.js";
+    const app = document.getElementById("app");
+    const $ = (id) => document.getElementById(id);
+    const MAX = 600;
+    const EXAMPLES = ["Sözləri oyunla öyrənmək", "Danışıq məşqi", "Gündəlik mini-test", "Dinləmə tapşırıqları", "Sınaqdan sonra video izah", "Dostlarla yarış"];
+    let me, info, timer;
+
+    function countdown() {
+      const box = $("cd"); if (!box) return;
+      const ms = new Date(info.deadline).getTime() - Date.now();
+      if (ms <= 0) { clearInterval(timer); load(); return; }
+      const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
+      box.innerHTML = [[d, "gün"], [h, "saat"], [m, "dəq"], [s, "san"]].map(([v, l]) => `<div><b>${String(v).padStart(2, "0")}</b><span>${l}</span></div>`).join("");
+    }
+
+    function render() {
+      const mine = info.mine || [], left = info.limit - mine.length, open = info.open;
+      const w = info.winner;
+      app.innerHTML = `
+        <section class="i-hero">
+          <div class="big">💡</div>
+          <h1>İdeya müsabiqəsi</h1>
+          <p>Wordora-ya nə əlavə olunsa, sənin üçün daha faydalı və maraqlı olar? Fikrini yaz!</p>
+          ${open ? `<div class="cd" id="cd"></div><p class="small" style="margin-top:8px;opacity:.85">Son gün: <b>25 dekabr</b></p>` : `<p class="small" style="margin-top:12px"><b>İdeya qəbulu bitdi.</b> ${w ? "Qalib seçildi 🎉" : "Qalib Yeni ildə elan olunacaq."}</p>`}
+        </section>
+
+        ${w ? `<div class="winner"><div class="big">🏆</div><b style="font-family:var(--display);font-size:1.3rem">Qalib ideya</b>
+          <blockquote>“${esc(w.body)}”</blockquote><div><b>${esc(w.name)}</b> <span class="muted">· ${esc(classLabel(w.class))}</span></div>
+          <p class="small muted" style="margin:.5rem 0 0">Bu ideya Yeni ildə sayta hədiyyə kimi əlavə olunacaq 🎁</p></div>` : ""}
+
+        <div class="prize">
+          <div><div class="ic">🎁</div><b>Sayta hədiyyə</b><span>Ən yaxşı ideya Yeni ildə sayta əlavə olunacaq — hamı üçün</span></div>
+          <div class="gold"><div class="ic">🏆</div><b>2 AZN kontur</b><span>Ən gözəl ideyanın sahibinə hədiyyə</span></div>
+        </div>
+
+        ${info.student && open ? `<section class="card i-form">
+          <h2 style="font-size:1.15rem;margin:0 0 4px">Sənin ideyan</h2>
+          <div class="i-meta"><span>Hər şagird <b>${info.limit}</b> ideya yaza bilər</span><span><span class="dots">${Array.from({ length: info.limit }, (_, k) => `<i class="${k < mine.length ? "on" : ""}"></i>`).join("")}</span> ${left > 0 ? `${left} yer qalıb` : "limit doldu"}</span></div>
+          ${left > 0 ? `<p class="ex">Fikir lazımdır? ${EXAMPLES.map((e) => `<button type="button" data-ex="${esc(e)}">${esc(e)}</button>`).join("")}</p>
+          <textarea id="txt" maxlength="${MAX}" placeholder="Məsələn: Hər həftə dinləmə tapşırığı olsun, cavabları dərhal yoxlansın…"></textarea>
+          <div class="i-meta"><span id="cnt">0 / ${MAX}</span><span>Nə qədər aydın yazsan, o qədər yaxşı 😉</span></div>
+          <button class="btn btn-primary btn-block" id="send">💡 İdeyanı göndər</button>`
+          : `<p class="muted" style="margin:0">Limit doldu. İstəsən, aşağıdan bir ideyanı silib yenisini yaza bilərsən.</p>`}
+        </section>` : ""}
+
+        ${mine.length ? `<section class="card" style="margin-top:16px"><h2 style="font-size:1.1rem;margin:0 0 10px">Göndərdiyin ideyalar</h2>
+          <ul class="mine">${mine.map((i) => `<li class="${i.winner ? "win" : ""}"><p>${i.winner ? "🏆 " : ""}${esc(i.body)}<small>${formatDate(i.at)}</small></p>
+            ${open && !i.winner ? `<button class="btn btn-ghost btn-sm" data-del="${i.id}" title="Sil">✕</button>` : ""}</li>`).join("")}</ul></section>` : ""}
+
+        <p class="small muted" style="text-align:center;margin-top:16px">İdeyaları yalnız müəllim görür. Qalibi müəllim seçir.</p>`;
+
+      if (open) { countdown(); clearInterval(timer); timer = setInterval(countdown, 1000); }
+      const t = $("txt");
+      if (t) {
+        t.addEventListener("input", () => { $("cnt").textContent = `${t.value.length} / ${MAX}`; });
+        app.querySelectorAll("[data-ex]").forEach((b) => b.addEventListener("click", () => { t.value = b.dataset.ex + ": "; t.focus(); t.dispatchEvent(new Event("input")); }));
+        $("send").addEventListener("click", async () => {
+          const v = t.value.trim();
+          if (v.length < 10) return toast("İdeyanı bir az ətraflı yaz (ən azı 10 simvol)", "err");
+          $("send").disabled = true;
+          const { data, error } = await sb.rpc("submit_idea", { p_text: v });
+          $("send").disabled = false;
+          if (error) return toast(translateError(error), "err");
+          toast(data?.left > 0 ? `İdeyan göndərildi! 🎉 Daha ${data.left} ideya yaza bilərsən` : "İdeyan göndərildi! 🎉", "ok");
+          load();
+        });
+      }
+      app.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", async () => {
+        if (!confirm("Bu ideya silinsin?")) return;
+        const { error } = await sb.rpc("delete_my_idea", { p_id: Number(b.dataset.del) });
+        if (error) return toast(translateError(error), "err");
+        load();
+      }));
+    }
+
+    async function load() {
+      const { data, error } = await sb.rpc("ideas_info");
+      if (error) { app.innerHTML = `<div class="card empty">${esc(translateError(error))}</div>`; return; }
+      info = data; render();
+    }
+
+    async function start() {
+      if (!configured) { app.innerHTML = '<div class="card empty">Sayt hələ bazaya qoşulmayıb.</div>'; return; }
+      me = await getMyProfile().catch(() => null);
+      if (!me) { location.href = "login.html"; return; }
+      if (me.role === "admin") { location.href = "ideas-admin.html"; return; }
+      if (me.status !== "approved") { location.href = "portal.html"; return; }
+      load();
+    }
+    start();
+  </script>
+</body>
+</html>

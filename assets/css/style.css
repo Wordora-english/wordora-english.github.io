@@ -751,3 +751,4 @@ body[data-group="mag"] .group-switch button.on { color: #8a5a00; }
 .goal-card > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; }
 .goal-bar { display: block; height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; margin: 6px 0 2px; max-width: 360px; }
 .goal-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #7b4fe0, #3a32b5); }
+.idea-card { background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(135deg, #f5b400, #7b4fe0, #3a32b5) border-box; }
