@@ -107,6 +107,7 @@ Supabase → **SQL Editor** → **New query** → aşağıdakı faylları **ard�
 42. `supabase/46-reserve-swap.sql` — 🛟 Ehtiyat PDF: 45+ san çıxıb, qayıdan kimi 2 dəq-də 5+ sual cavablayanın sınağı ehtiyat PDF-ə keçirilir, cavabları silinir; yenə çıxsa — bloklanır. Sınaqdan adi çıxış artıq bloklamır, yalnız qeyd olunur
 43. `supabase/47-reserve-optional.sql` — ehtiyat PDF qaydası istəyə görə: ehtiyat PDF qoyulmayan sınaqda köhnə qayda (çıxış = pozuntu, limitdən sonra blok)
 44. `supabase/48-ideas.sql` — 💡 İdeya müsabiqəsi: şagird 25 dekabra qədər 3 ideya yazır; müəllim Admin panel → 💡 İdeyalar-da ulduz qoyur və qalibi seçir
+45. `supabase/49-yttm.sql` — 📋 YTTM sınaq nəticələri (cavab kartını telefonla skan, açarlar, iş nömrəsi ilə nəticə, Excel, müəllim hesabları) — `yttm/` qovluğunda; Admin panel → 📋 Cavab kartı skanı. Wordora admini şifrəsiz daxil olur
 
 Hər dəfə: GitHub-da faylı aç → **Copy raw file** → Supabase-ə yapışdır → **Run** → "Success".
 
