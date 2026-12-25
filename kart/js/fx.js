@@ -4,7 +4,7 @@ export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 // Loqo: cavab kartının 3×3 dairəsi, doldurulanlar «Y» hərfini yaradır
 const Y9 = [1, 0, 1, 0, 1, 0, 0, 1, 0];
 export const mark = (cls = '') => `<svg class="mark ${cls}" viewBox="0 0 48 48" aria-hidden="true">${Y9.map((on, i) => `<circle class="${on ? 'y' : 'e'}" style="--i:${[0, 4, 1, 5, 2, 6, 7, 3, 8][i]}" cx="${8.5 + (i % 3) * 15.5}" cy="${8.5 + Math.floor(i / 3) * 15.5}" r="${on ? 6.6 : 5.6}"/>`).join('')}</svg>`;
-export const brand = `${mark()}<span class="wm"><b>YTTM</b> <small>Yeni Təmayüllü Tədris Modeli</small></span>`;
+export const brand = `<img class="wdlogo" src="../assets/img/logo-icon.png" alt=""><span class="wm"><b>WORD<i>ORA</i></b> <small>Cavab kartı</small></span>`;
 
 const GLYPH = { Y: ['10001', '10001', '01010', '00100', '00100', '00100', '00100'], T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'], M: ['10001', '11011', '10101', '10101', '10001', '10001', '10001'] };
 const cl = (v) => Math.max(0, Math.min(1, v)), out = (u) => 1 - (1 - cl(u)) ** 3, back = (u) => { u = cl(u); return 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2; };

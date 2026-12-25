@@ -346,6 +346,15 @@
         : `<a class="card goal-card idea-card" href="ideas.html"><span class="gi">💡</span><span style="flex:1;min-width:0"><b>İdeya müsabiqəsi — sayta nə əlavə edək?</b><span class="muted small">Ən yaxşı ideya Yeni ildə sayta qoyulacaq, sahibinə <b>2 AZN kontur</b> 🎁 · ${days ? `${days} gün qalıb` : "bu gün son gündür"}${n ? ` · sən ${n}/${data.limit} yazmısan` : ""}</span></span><span class="btn btn-primary btn-sm">${n ? "Bax →" : "Yaz →"}</span></a>`;
     }
 
+    // 📋 Cavab kartı: iş nömrəsi və yoxlanmış kartlar
+    async function loadCard() {
+      const box = document.getElementById("card-box"); if (!box) return;
+      const { data, error } = await sb.rpc("wd_card_results");
+      if (error || !data || data.admin || !data.work_no) { box.remove(); return; }
+      const n = (data.items || []).length;
+      box.innerHTML = `<a class="card goal-card" href="kart/"><span class="gi">📋</span><span style="flex:1;min-width:0"><b>Cavab kartı · iş nömrən: ${String(data.work_no).padStart(5, "0")}</b><span class="muted small">${n ? `${n} yoxlanmış kart — nəticəyə bax` : data.hidden ? "Kartın yoxlanıb, müəllim nəticəni tezliklə açacaq" : "Sınaqda cavab kartına bu nömrəni yaz"}</span></span><span class="muted">›</span></a>`;
+    }
+
     async function loadGoal() {
       const box = document.getElementById("goal-box"); if (!box) return;
       const { data, error } = await sb.rpc("my_goal");
@@ -534,6 +543,7 @@
         ${me.class_name === "Magistratura" ? "" : '<div id="exam-cd"></div>'}
         <div id="goal-box"></div>
         <div id="idea-box"></div>
+        <div id="card-box"></div>
         <a class="card daily-card hidden" href="practice.html" id="daily-card"></a>
         <a class="card bank-card hidden" href="bank.html" id="bank-card"></a>
         <div id="install-box" style="margin-bottom:12px"></div>
@@ -590,6 +600,7 @@
       loadWotd();
       loadGoal();
       loadIdea();
+      loadCard();
       loadQuick(); loadGroups(); loadLiveMe(); loadVideo(); loadDaily(); loadBank(); loadTopics(); loadPush();
       if (me.class_name !== "Magistratura") loadRank();   // magistrantlar üçün reytinq yoxdur
       addEventListener("wd-installable", renderInstall);

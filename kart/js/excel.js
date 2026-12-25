@@ -8,7 +8,7 @@ const safe = (v) => (/^[=+@-]/.test(v) ? "'" + v : v); // ad düstur kimi oxunma
 const p2 = (v) => Math.round((v + 1e-9) * 100) / 100;
 // yalnız fənlər üzrə bal və ümumi bal: hər qrup öz səhifəsində
 export async function buildWorkbook(ExcelJS, exam, results, who) {
-  const wb = new ExcelJS.Workbook(); wb.creator = 'YTTM sınaq nəticələri';
+  const wb = new ExcelJS.Workbook(); wb.creator = 'Wordora';
   const rows = results.map((r) => ({ r, sc: score(exam, r), s: who(r.work_no) })).sort((a, b) => b.sc.total - a.sc.total), max = maxOf(exam);
   const main = (name, rs, heads, grp) => {
     const ws = wb.addWorksheet(name.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31));

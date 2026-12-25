@@ -10,7 +10,7 @@ import { openCards } from './cards.js?v=13';
 import { layout } from './bcard.js?v=13';
 import { band, avatar, day, wn, ago, empty, skel, histo, themeBtn, themeSeg, CHEV } from './ui.js?v=13';
 import { brand, field, tilt, countUp, onView, demo, scenes, opening, whenOpen } from './fx.js?v=12';
-import { wordoraLogin } from './wordora.js?v=1';
+import { wordoraLogin, myResults } from './wordora.js?v=2';
 opening();
 
 const app = document.getElementById('app'), tst = document.getElementById('toast');
@@ -30,7 +30,7 @@ async function run(fn, btn) {
 }
 const ic = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IC = { bura: ic('<path d="M6 3h9l4 4v14H6z"/><path d="M14.5 3.5V8H19M9 12.5h7M9 16.5h4.5"/>'), exams: ic('<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="9" cy="8.5" r="1.4"/><circle cx="9" cy="13" r="1.4" fill="currentColor"/><path d="M13 8.5h3M13 13h3M8 17.5h8"/>'), students: ic('<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.4-3.3 2.6-5 5.5-5s5.1 1.7 5.5 5M15.5 5.2a3.2 3.2 0 0 1 0 5.6M17.2 14.4c1.9.7 3.1 2.2 3.3 4.6"/>'),
-  teachers: ic('<path d="M3 9.2 12 5l9 4.2-9 4.2z"/><path d="M7 11.4v4.4c1.4 1.3 3 1.9 5 1.9s3.6-.6 5-1.9v-4.4M21 9.2v5"/>'), me: ic('<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.9 3.2-6 7-6s6.4 2.1 7 6"/>'), edit: ic('<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>'), del: ic('<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10.3 11v5M13.7 11v5"/>') };
+  teachers: ic('<path d="M3 9.2 12 5l9 4.2-9 4.2z"/><path d="M7 11.4v4.4c1.4 1.3 3 1.9 5 1.9s3.6-.6 5-1.9v-4.4M21 9.2v5"/>'), me: ic('<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.9 3.2-6 7-6s6.4 2.1 7 6"/>'), wd: ic('<path d="M10 6 4 12l6 6M4 12h16"/>'), edit: ic('<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>'), del: ic('<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10.3 11v5M13.7 11v5"/>') };
 
 /* ---------- pəncərələr ---------- */
 function dialog(html, wide) {
@@ -48,8 +48,9 @@ function printPage(html, title) {
 }
 
 /* ---------- ana səhifə ---------- */
-function home(code = '') {
-  document.title = 'YTTM sınaq nəticələri';
+function home() { studentPage(); }
+function oldHome(code = '') {
+  document.title = 'Cavab kartı — Wordora';
   // iş nömrəsi yazıldıqca kartdakı kimi dairələr dolur
   const art = `<div class="cardfx"><svg class="grid5" viewBox="0 0 132 268" role="img" aria-label="Cavab kartında iş nömrəsi belə doldurulur"><rect width="132" height="268" rx="5" fill="#fff"/>${[[6, 6], [118, 6], [6, 254], [118, 254]].map(([x, y]) => `<rect x="${x}" y="${y}" width="8" height="8" fill="#14224a"/>`).join('')}${[0, 1, 2, 3, 4].map((c) => `<rect x="${16.5 + c * 21}" y="22" width="16" height="20" rx="2" fill="none" stroke="#14224a" stroke-width="1.3"/><text class="dg" data-dg="${c}" x="${24.5 + c * 21}" y="37.5"></text>${[...Array(10)].map((_, d) => `<circle data-dc="${c}.${d}" cx="${24.5 + c * 21}" cy="${56 + d * 20.4}" r="8"/><text x="${24.5 + c * 21}" y="${59.8 + d * 20.4}">${d}</text>`).join('')}`).join('')}<path class="lockon" d="M3 3h126v262H3z"/></svg><i class="ray"></i><div class="chip"><b>363,6</b><span>bal</span></div></div>`;
   app.innerHTML = `<div class="hero wait"><canvas class="fld" aria-hidden="true"></canvas><header class="htop"><a class="brand" href="#">${brand}</a><span class="tr">${themeBtn()}<button class="tl" id="tl">Müəllim girişi</button></span></header>
@@ -83,11 +84,27 @@ function home(code = '') {
   authBox('in'); if (code) $('[name=n]').focus();
 }
 
+/* ---------- Wordora şagirdi: iş nömrəsi və nəticələri ---------- */
+async function studentPage() {
+  document.title = 'Cavab kartı nəticələrim — Wordora';
+  app.innerHTML = `<header class="top stu"><a class="brand" href="../portal.html">${brand}</a>${themeBtn()}</header><main style="max-width:860px"><div id="out" class="list">${skel}</div></main>`;
+  const out = $('#out'); let r;
+  try { r = await myResults(); } catch (e) { out.innerHTML = `<p class="note err">${esc(e.message)}</p><a class="b" href="../portal.html">← Portala qayıt</a>`; return; }
+  if (r.admin) { store.set('token', null); route.wd = false; location.hash = ''; route(); return; }
+  out.innerHTML = `<div class="box" style="text-align:center"><p class="mut">${esc(r.name)}, sənin iş nömrən</p><div class="num wno">${no5(r.work_no)}</div>
+    <p class="mut">Cavab kartında bu nömrəni yaz və dairələrini doldur. Nəticələrin aşağıda görünəcək.</p><div class="row" style="justify-content:center"><a class="b" href="../portal.html">← Portala qayıt</a></div></div>
+    ${r.items.length ? '' : `<p class="empty">${r.hidden ? 'Kartın yoxlanıb, müəllim nəticəni açan kimi burada görünəcək.' : 'Hələ yoxlanmış cavab kartın yoxdur.'}</p>`}
+    ${r.items.map((x, i) => `<div class="box"><p class="mut"><b>${esc(x.exam.title)}</b>, ${dateAz(x.exam.exam_date)}</p>${head(x.result, r.name)}${summary(score(x.exam, x.result))}${legend}${cardView(x.exam, x.result)}<div><button class="b" data-pr="${i}">Nəticə vərəqini çap et və ya PDF saxla</button></div></div>`).join('')}
+    ${r.items.length && r.hidden ? `<p class="sm mut">Daha ${r.hidden} kartın yoxlanıb, müəllim açan kimi görünəcək.</p>` : ''}`;
+  out.querySelectorAll('[data-pr]').forEach((b) => { const x = r.items[+b.dataset.pr]; b.onclick = () => printPage(report(x.exam, x.result, r.name, 'Wordora'), `${x.exam.title} ${no5(x.result.work_no)}`); });
+  out.querySelectorAll('.big').forEach((el) => countUp(el, 1100));
+}
+
 /* ---------- şagirdin qeydiyyatı ---------- */
 const joinLink = (code) => `${location.origin}${location.pathname}#q/${code}`;
 const nameCase = (v) => v.trim().replace(/\s+/g, ' ').toLocaleLowerCase('az').replace(/(^|[\s'’-])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase('az'));
 async function joinPage(code) {
-  document.title = 'Qeydiyyat | YTTM sınaq nəticələri'; code = code.toUpperCase();
+  document.title = 'Qeydiyyat | Cavab kartı — Wordora'; code = code.toUpperCase();
   const wrap = (h) => { app.innerHTML = `<header class="top"><a class="brand" href="#">${brand}</a>${themeBtn()}</header><main style="max-width:520px">${h}</main>`; };
   const done = (m) => { wrap(`<div class="box" style="text-align:center"><p class="mut">${esc(m.name)}, sənin iş nömrən</p><div class="big num" style="font-size:3.6rem;letter-spacing:.06em">${no5(m.no)}</div><p>Bu nömrəni yadda saxla və ya ekranın şəklini çək. Sınaqda cavab kartına bu nömrəni yazıb dairələrini doldur, nəticənə də bu nömrə ilə baxacaqsan.</p><div class="row" style="justify-content:center"><button class="b p" id="cn">Nömrəni kopyala</button><a class="b" href="#">Nəticəyə bax</a></div></div><button class="link" id="an">Bu telefonda başqa şagird qeydiyyatdan keçsin</button>`);
     $('#cn').onclick = () => navigator.clipboard.writeText(no5(m.no)).then(() => toast('Kopyalandı'), () => toast('Kopyalanmadı, nömrəni yazıb saxla')); $('#an').onclick = form; };
@@ -129,11 +146,11 @@ function authBox(mode, msg = '') {
 /* ---------- panel ---------- */
 async function load() { D = await auth('data'); if (exam && !V) exam = D.exams.find((e) => e.id === exam.id) || null; flush(); }
 function shell(body, active) {
-  const t = [['exams', 'Blok'], ['bura', 'Buraxılış'], ['students', 'Şagirdlər'], ...(D.me.role === 'admin' ? [['teachers', 'Müəllimlər']] : []), ['me', 'Hesab']];
+  const t = [['exams', 'Blok'], ['bura', 'Buraxılış'], ['students', 'Şagirdlər'], ['wd', 'Admin panel']];
   app.innerHTML = `<div class="app"><header class="top"><button class="brand" data-t="exams">${brand}</button>${themeBtn()}</header>
   <aside class="side"><button class="brand" data-t="exams">${brand}</button><nav class="tabs" aria-label="Bölmələr">${t.map(([k, l]) => `<button data-t="${k}" aria-current="${k === active}">${IC[k]}<span>${l}</span>${k === 'teachers' && D.pending ? `<em>${D.pending}</em>` : ''}</button>`).join('')}</nav><div class="usr">${avatar(D.me.full_name)}<div class="grow"><b>${esc(D.me.full_name)}</b><span>${D.me.role === 'admin' ? 'Admin' : 'Müəllim'}</span></div>${themeBtn()}</div></aside>
   <main class="${shell.k === (shell.k = active + location.hash) ? '' : 'enter'}">${queueNote()}${body}</main></div>`;
-  app.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { ui.tab = b.dataset.t; exam = null; V = null; location.hash = 'panel'; panel(); }; });
+  app.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { if (b.dataset.t === 'wd') { location.href = '../admin.html'; return; } ui.tab = b.dataset.t; exam = null; V = null; location.hash = 'panel'; panel(); }; });
 }
 function panel() { ({ exams: () => exams(), bura: () => exams(true), students, teachers, me: account }[ui.tab] || exams)(); }
 
@@ -418,7 +435,7 @@ function students() {
   $('#jo').onclick = (e) => run(async () => { await auth('list_join', { p_id: l.id, p_open: !l.join_open }); await load(); students(); toast(l.join_open ? 'Qeydiyyat bağlandı' : 'Qeydiyyat açıldı'); }, e.target);
   if (l.join_open) {
     const link = joinLink(l.join_code), copy = () => navigator.clipboard.writeText(link).then(() => toast('Link kopyalandı'), () => toast('Linki əl ilə kopyalayın'));
-    $('#js').onclick = () => { if (navigator.share) navigator.share({ title: 'YTTM sınaq qeydiyyatı', text: `${l.name}: linkə daxil ol, ad, soyadını yaz və iş nömrəni al.`, url: link }).catch((e) => { if (e.name !== 'AbortError') copy(); }); else copy(); };
+    $('#js').onclick = () => { if (navigator.share) navigator.share({ title: 'Wordora — cavab kartı qeydiyyatı', text: `${l.name}: linkə daxil ol, ad, soyadını yaz və iş nömrəni al.`, url: link }).catch((e) => { if (e.name !== 'AbortError') copy(); }); else copy(); };
     $('#jr').onclick = (e) => run(async () => { const n = D.students.length; await load(); students(); toast(D.students.length > n ? `${D.students.length - n} yeni şagird` : 'Yeni şagird yoxdur'); }, e.target);
     $('#jq').onclick = (e) => run(async () => { const q = (await loadQr())(0, 'M'); q.addData(link); q.make(); const d = dialog(`${dh(esc(l.name) + ': qeydiyyat')}<div id="qr" style="max-width:min(100%,60vh);width:100%;margin:auto">${q.createSvgTag({ cellSize: 8, margin: 16, scalable: true })}</div><p style="text-align:center">Telefonun kamerası ilə oxudun. Kod: <b class="num" style="font-size:1.4rem;letter-spacing:.08em">${l.join_code}</b></p>`, true); d.addEventListener('close', () => run(async () => { await load(); if (ui.tab === 'students' && !exam) students(); })); }, e.target);
   }
@@ -509,9 +526,11 @@ function account() {
 async function route() {
   const [p, id, eid] = location.hash.slice(1).split('/');
   if (p === 'q' && id) { joinPage(decodeURIComponent(id).slice(0, 6)); return; }
-  if (p === 'n') { home((id || '').slice(0, 6)); return; }
-  if (!store.get('token') && !route.wd) { route.wd = true; await wordoraLogin(store); }   // Wordora admini — avtomatik giriş
-  if (!store.get('token')) { home(); return; }
+  if (!store.get('token') && !route.wd) {   // Wordora girişi: admin — panel, şagird — öz nəticələri
+    route.wd = true; const r = await wordoraLogin(store);
+    if (r === null) { location.href = '../login.html'; return; }
+  }
+  if (!store.get('token')) { studentPage(); return; }
   if (!D) { const ok = await run(async () => { await load(); return true; }); if (!ok) { if (store.get('token')) app.innerHTML = '<p class="boot">Bağlantı alınmadı. <button class="b" onclick="location.reload()">Yenidən yoxla</button></p>'; return; } }
   if (p === 'muellim' && id && D.me.role === 'admin') { openTeacher(id, eid); return; }
   V = null; if (p === 'sinaq' && id) openExam(id); else { exam = null; panel(); }
