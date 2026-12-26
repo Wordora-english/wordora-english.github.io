@@ -11,7 +11,7 @@ export const GROUPS = [
   { id: '4', label: 'IV qrup', subs: [{ id: '4', alt: '', subjects: ['Biologiya', 'Kimya', 'Fizika'] }] },
 ];
 export const SUBS = GROUPS.flatMap((g) => g.subs.map((s) => ({ ...s, group: g.id, label: g.label + (s.alt ? ' ' + s.alt : '') })));
-export const sub = (id) => SUBS.find((s) => s.id === id) || { id: 'B', group: 'B', alt: '', label: 'Buraxılış', subjects: [] };
+export const sub = (id) => SUBS.find((s) => s.id === id) || { id: 'B', group: 'B', alt: '', label: 'İngilis dili', subjects: [] };
 export const COEF = [1.5, 1.5, 1];
 export const LETTERS = 'ABCDE';
 export const WVAL = [0, 1 / 3, 1 / 2, 2 / 3, 1];
@@ -24,13 +24,12 @@ export const VARIANTS = ['A', 'B'];
    Nisbi bal = (2 × yazılı + kodlaşdırılan + qapalı + yazı işi + d/y) × 100 / div. Səhv cavab bal aparmır. */
 const AZ = { id: 'a', name: 'Azərbaycan dili', n: 30 }, RY = { id: 'm', name: 'Riyaziyyat', n: 25 }, XD = { id: 'x', name: 'İngilis dili' };
 export const KINDS = {
-  blok: { name: 'Blok', short: 'Blok', max: 400 },
-  b11: { name: 'Buraxılış, 11-ci sinif', short: '11-ci sinif', sinif: 11, max: 300, s: [{ ...AZ, w: '16-20, 26-30', div: 40 }, { ...RY, k: '14-18', w: '19-25', div: 32 }, { ...XD, n: 30, w: '4-6, 27-30', div: 37 }] },
-  b11n: { name: 'Buraxılış, 11-ci sinif (xarici dildə yazı işi)', short: '11-ci sinif, yazı işi ilə', sinif: 11, max: 300, s: [{ ...AZ, w: '16-20, 26-30', div: 40 }, { ...RY, k: '14-18', w: '19-25', div: 32 }, { ...XD, n: 26, e: '26', div: 30 }] },
-  b9: { name: 'Buraxılış, 9-cu sinif', short: '9-cu sinif', sinif: 9, max: 300, s: [{ ...AZ, w: '19-20, 29-30', div: 34 }, { ...RY, k: '16-21', w: '22-25', div: 29 }, { ...XD, n: 26, k: '12, 25', set: true, t: '4', e: '26', div: 30 }] },
+  i11: { name: '11-ci sinif (buraxılış modeli)', short: '11-ci sinif', sinif: 11, max: 100, s: [{ ...XD, n: 30, w: '4-6, 27-30', div: 37 }] },
+  i11e: { name: '11-ci sinif, yazı işi ilə', short: '11-ci sinif, yazı işi ilə', sinif: 11, max: 100, s: [{ ...XD, n: 26, e: '26', div: 30 }] },
+  i9: { name: '9-cu sinif (buraxılış modeli)', short: '9-cu sinif', sinif: 9, max: 100, s: [{ ...XD, n: 26, k: '12, 25', set: true, t: '4', e: '26', div: 30 }] },
 };
-export const kindOf = (e) => (KINDS[e?.settings?.kind] ? e.settings.kind : 'blok');
-export const isB = (e) => kindOf(e) !== 'blok';
+export const kindOf = (e) => (KINDS[e?.settings?.kind] ? e.settings.kind : 'i11');
+export const isB = () => true;   // Wordora: yalnız ingilis dili
 export const nums = (t, max = 99) => { const o = new Set(); for (const p of String(t || '').split(/[,;\s]+/)) { const m = p.match(/^(\d{1,2})(?:[-–](\d{1,2}))?$/); if (m) for (let i = +m[1]; i <= +(m[2] || m[1]) && i <= max; i++) if (i > 0) o.add(i); } return [...o].sort((a, b) => a - b); };
 export const runs = (a) => { const o = []; for (const n of a) { const l = o[o.length - 1]; if (l && l[1] === n - 1) l[1] = n; else o.push([n, n]); } return o.map(([x, y]) => (x === y ? x : y === x + 1 ? `${x}, ${y}` : `${x}–${y}`)).join(', '); };
 const rng = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);

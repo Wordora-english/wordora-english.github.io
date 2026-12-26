@@ -1,5 +1,5 @@
 // Ortaq görünüşlər: nəticə kartı (düz yaşıl, səhv qırmızı) və bal xülasəsi
-import { LETTERS, fmt, fmt2, no5, sub, score, mRows, wLab } from './model.js?v=6';
+import { LETTERS, fmt, fmt2, no5, sub, score, mRows, wLab } from './model.js?v=7';
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export function summary(sc) {

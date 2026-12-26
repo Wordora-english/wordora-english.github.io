@@ -1,6 +1,6 @@
 // Yazılı cavabların ekranda yoxlanması: DİM-dəki kimi bir sual götürülür, bütün şagirdlərin cavabı ardıcıl qiymətləndirilir
-import { specs, isB, getKey, wLab, no5, sub } from './model.js?v=6';
-import { boxOf } from './bcard.js?v=13';
+import { specs, isB, getKey, wLab, no5, sub } from './model.js?v=7';
+import { boxOf } from './bcard.js?v=14';
 import { esc } from './view.js?v=13';
 import { empty } from './ui.js?v=13';
 const st = { exam: null, s: 0, q: 0, no: null, full: false, names: false, g: '' };

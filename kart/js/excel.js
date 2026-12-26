@@ -1,4 +1,4 @@
-import { SUBS, sub, isB, groupsOf, specs, maxOf, score, no5, dateAz } from './model.js?v=6';
+import { SUBS, sub, isB, groupsOf, specs, maxOf, score, no5, dateAz } from './model.js?v=7';
 let lib;
 const load = () => lib ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/exceljs.min.js'; s.onload = () => ok(window.ExcelJS); s.onerror = () => { lib = null; no(new Error('Excel hissəsi yüklənmədi, interneti yoxlayın')); }; document.head.append(s); });
 const C = (argb) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });

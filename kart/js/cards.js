@@ -1,7 +1,7 @@
 // Buraxılış cavab kartı və yazılı vərəqlər PDF kimi brauzerin özündə hazırlanır. Şagird verilsə, adı və iş nömrəsi əvvəlcədən doldurulur.
-import { layout, COL, CW, ROW0, ROWP, rowsIn, rowPos, codeBits, CODE } from './bcard.js?v=13';
+import { layout, COL, CW, ROW0, ROWP, rowsIn, rowPos, codeBits, CODE } from './bcard.js?v=14';
 import { CARD } from './card.js';
-import { KINDS, kindOf, no5, runs } from './model.js?v=6';
+import { KINDS, kindOf, no5, runs } from './model.js?v=7';
 let lib; const js = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { lib = null; no(new Error('PDF hissəsi yüklənmədi, interneti yoxlayın')); }; document.head.append(s); });
 const load = () => lib ||= (async () => { await Promise.all([js('vendor/pdf-lib.min.js'), js('vendor/fontkit.min.js')]); const f = (n) => fetch(`fonts/${n}.ttf`).then((r) => r.arrayBuffer()); return { P: window.PDFLib, kit: window.fontkit, f: await f('kart'), b: await f('kart-b') }; })();
 const MM = 72 / 25.4;
@@ -19,7 +19,7 @@ export async function buildCards(L, exam, students = []) {
     codeBits(page).forEach((b, i) => circ(CODE[i], '', 0, b));
   };
   const head = (page, title, st) => {
-    base(page); text(title, 14, 19.5, 15, { f: B }); text(KINDS[kindOf(exam)].name.split(' (')[0], 14, 25, 9, { c: gray(.3) });
+    base(page); text(title, 14, 19.5, 15, { f: B }); text('Wordora · İngilis dili · ' + KINDS[kindOf(exam)].name.split(' (')[0], 14, 25, 9, { c: gray(.3) });
     rect(COL[0], 29, 145, 11.5, { line: .3 }); text('Ad, soyad', 14, 36, 8.5, { f: B }); if (st) text(fit(st.full_name, 112, 12, B), 33, 36.4, 12, { f: B }); else line(33, 37.6, 152, 37.6, .2, gray(.45));
     rect(158.9, 13, 39.8, 52, { line: .3 }); text('İş nömrəsi', 178.8, 18, 8.5, { f: B, a: 'c' });
     const d = st ? no5(st.work_no) : ''; G.head.no.forEach((c, i) => { rect(c[0][0] - 2.9, 20, 5.8, 7, { line: .25 }); if (d) text(d[i], c[0][0], 25.3, 12, { f: B, a: 'c' }); c.forEach((o, n) => circ(o, String(n), 6, d && +d[i] === n)); });
@@ -29,12 +29,15 @@ export async function buildCards(L, exam, students = []) {
     rect(49.6, 43.5, 106.7, 11, { line: .3 }); text('Düzgün:', 52.5, 50.2, 8.5); circ([70, 49, 2.2], '', 0, true); text('Səhv:', 78, 50.2, 8.5);
     circ([90.5, 49, 2.2]); line(89.2, 47.7, 91.8, 50.3, .35, K); line(91.8, 47.7, 89.2, 50.3, .35, K); circ([97.5, 49, 2.2]); line(96.2, 49, 97.2, 50.2, .35, K); line(97.2, 50.2, 99.2, 47.6, .35, K); circ([104.5, 49, 2.2]); pg.drawCircle({ x: 104.5 * MM, y: Y(49), size: .7 * MM, color: K });
     text('Dairəni tam qaralayın', 111, 50.2, 8.5); text(st ? 'İş nömrəsi doldurulub, ona toxunmayın.' : 'İş nömrənizi sağdakı xanalara yazın və altındakı dairələri qaralayın.', 14, 61, 8.5, { c: gray(.25) });
-    G.S.forEach((s, i) => {
+    G.S.forEach((s, i0) => { const i = G.S.length === 1 ? 1 : i0;
       rect(COL[i], 69, CW, 98, { line: .3 }); rect(COL[i], 69, CW, 7, { fill: gray(.9), line: .3 }); text(s.name, COL[i] + CW / 2, 73.9, 10, { f: B, a: 'c' });
       for (let q = 1; q <= s.n; q++) { const p = rowPos(i, s.n, q), c = s.c.indexOf(q); text(String(q), p.x - 3.1, p.y + 1, 7.5, { f: B, a: 'r', c: c < 0 ? gray(.5) : K });
-        if (c >= 0) G.front.subjects[i].c[c].forEach((o, j) => circ(o, 'ABCDE'[j], 6.5)); else text(s.k.includes(q) || q === s.t ? 'aşağıda' : 'yazılı vərəqdə', p.x - 1.4, p.y + 1, 7, { c: gray(.45) }); }
+        if (c >= 0) G.front.subjects[i0].c[c].forEach((o, j) => circ(o, 'ABCDE'[j], 6.5)); else text(s.k.includes(q) || q === s.t ? 'aşağıda' : 'yazılı vərəqdə', p.x - 1.4, p.y + 1, 7, { c: gray(.45) }); }
       line(COL[i] + 30.4, ROW0 - 4, COL[i] + 30.4, ROW0 + (rowsIn(s.n) - 1) * ROWP + 3, .15, gray(.8));
     });
+    if (G.S.length === 1) for (const [x, t] of [[COL[0], ['WORDORA', 'More Words', 'Bigger Dreams']], [COL[2], ['Qaydalar', 'Qələm və ya qara karandaş', 'Bir suala bir dairə', 'Kartı qatlamayın']]]) {
+      rect(x, 69, CW, 98, { line: .2, c: gray(.75) }); t.forEach((v, k) => text(v, x + CW / 2, 108 + k * 8 + (k ? 4 : 0), k ? 9 : 16, { f: k ? F : B, a: 'c', c: k ? gray(.35) : K }));
+    }
     const any = G.S.some((s) => s.k.length); if (any) { rect(COL[0], 170, 187.4, 60.5, { line: .3 }); }
     G.S.forEach((s, i) => { const g = G.front.subjects[i].k; if (!g.length) return; const x0 = g[0][0][0][0] - 2.1; text(s.set ? `${s.name}: seçdiyiniz rəqəmlər` : `${s.name}: cavabı rəqəmlə yazıb qaralayın («.» kəsrdir)`, x0, 174.6, 8, { f: B });
       if (i && G.S.slice(0, i).some((z) => z.k.length)) line(x0 - 1.4, 171, x0 - 1.4, 229.5, .25, gray(.5));

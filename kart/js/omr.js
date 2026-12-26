@@ -1,7 +1,7 @@
 // Cavab kartının şəkildən oxunması. Hər şey cihazın özündə hesablanır.
 import { CORNERS, CORNER, CARD } from './card.js';
-import { mStr, isB, KINDS, kindOf } from './model.js?v=6';
-import { layout, codeBits, COL } from './bcard.js?v=13';
+import { mStr, isB, KINDS, kindOf } from './model.js?v=7';
+import { layout, codeBits, COL } from './bcard.js?v=14';
 
 const GR = ['1', '2', '3', '4'], ALT = ['Rİ', 'RK', 'DT', 'TC'], DIG = '0123456789.';
 export function toGray(d, w, h) {

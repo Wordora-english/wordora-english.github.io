@@ -2,7 +2,7 @@
 import { store } from './api.js?v=2';
 import { calm } from './fx.js?v=12';
 import { esc } from './view.js?v=13';
-import { no5 } from './model.js?v=6';
+import { no5 } from './model.js?v=7';
 
 /* ---------- açıq və tünd fon ---------- */
 const sys = matchMedia('(prefers-color-scheme: dark)');
@@ -10,7 +10,7 @@ export const themePref = () => store.get('theme', 'auto');
 const isDark = () => document.documentElement.dataset.theme === 'dark';
 function apply() {
   const p = themePref(), dark = p === 'dark' || (p !== 'light' && sys.matches); document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name=theme-color]').content = dark ? '#0a1029' : '#14224a';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#0b0920' : '#1d1663';
   document.querySelectorAll('[data-theme-t]').forEach((b) => { const t = dark ? 'Açıq fona keç' : 'Tünd fona keç'; b.title = t; b.setAttribute('aria-label', t); });
   document.querySelectorAll('[data-th]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.th === p));
   dispatchEvent(new Event('yttm-theme'));
