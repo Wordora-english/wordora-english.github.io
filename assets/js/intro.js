@@ -5,6 +5,8 @@
    ========================================================= */
 (function () {
   try { if (sessionStorage.getItem("wd_intro")) return; sessionStorage.setItem("wd_intro", "1"); } catch (e) { /* gizli rejim — yenə göstər */ }
+  var nb = new Date(Date.now() + (new Date().getTimezoneOffset() + 240) * 60000), nm = nb.getMonth(), nd = nb.getDate();
+  var ny = (nm === 11 && nd >= 20) || (nm === 0 && nd < 10), nyY = nm === 11 ? nb.getFullYear() + 1 : nb.getFullYear(); // Yeni il: qar yağır
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var base = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/assets\/js\/intro\.js.*$/, "") : "";
 
@@ -49,7 +51,7 @@
   }).join("");
   root.innerHTML = '<canvas></canvas><div class="wi-stack"><div class="wi-logo"><div class="wi-glow"></div><div class="wi-ring"></div><div class="wi-ring r2"></div>' +
     '<img src="' + base + 'assets/img/logo-icon.png" alt=""></div><h1>' + letters + '</h1>' +
-    '<p class="wi-tag" lang="en">More Words <b>·</b> Bigger Dreams</p><div class="wi-bar"><i></i></div></div><div class="wi-skip">Keçmək üçün toxun</div>';
+    (ny ? '<p class="wi-tag" lang="en">Happy New Year <b>·</b> ' + nyY + '</p>' : '<p class="wi-tag" lang="en">More Words <b>·</b> Bigger Dreams</p>') + '<div class="wi-bar"><i></i></div></div><div class="wi-skip">Keçmək üçün toxun</div>';
   (document.body || document.documentElement).appendChild(root);
   document.documentElement.classList.add("wi-lock");
 
@@ -61,7 +63,7 @@
   function seed() {
     dots = []; words = [];
     var n = Math.round(Math.min(140, W * H / 9000));
-    for (var i = 0; i < n; i++) dots.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.8 + .3, s: Math.random() * .35 + .08, p: Math.random() * 6.28, g: Math.random() < .18 });
+    for (var i = 0; i < n; i++) dots.push({ x: Math.random() * W, y: Math.random() * H, r: (Math.random() * 1.8 + .3) * (ny ? 1.5 : 1), s: Math.random() * .35 + .08, p: Math.random() * 6.28, g: Math.random() < .18 });
     for (var j = 0; j < 14; j++) words.push({ w: WORDS[j % WORDS.length], x: Math.random() * W, y: Math.random() * H, s: Math.random() * .25 + .12, f: Math.round(Math.random() * 10 + 13), a: Math.random() * .1 + .05, p: Math.random() * 6.28 });
   }
   function frame(now) {
@@ -74,7 +76,7 @@
       x.fillText(w.w, w.x + Math.sin(t * .6 + w.p) * 12, w.y);
     }
     for (var i = 0; i < dots.length; i++) {
-      var d = dots[i]; d.y -= d.s; if (d.y < -4) { d.y = H + 4; d.x = Math.random() * W; }
+      var d = dots[i]; if (ny) { d.y += d.s * 4 + .4; d.x += Math.sin(t + d.p) * .3; if (d.y > H + 4) { d.y = -4; d.x = Math.random() * W; } } else { d.y -= d.s; if (d.y < -4) { d.y = H + 4; d.x = Math.random() * W; } }
       var a = (.35 + .65 * (Math.sin(t * 2 + d.p) * .5 + .5)) * Math.min(1, t / .6);
       x.beginPath(); x.arc(d.x, d.y, d.r, 0, 6.283);
       x.fillStyle = d.g ? "rgba(246,200,92," + (a * .9).toFixed(3) + ")" : "rgba(255,255,255," + (a * .7).toFixed(3) + ")";
