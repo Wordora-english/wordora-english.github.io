@@ -342,7 +342,7 @@
       if (!data.open && !(w && Date.now() < new Date("2027-01-15T00:00:00+04:00").getTime())) { box.remove(); return; }
       const days = Math.max(0, Math.ceil((new Date(data.deadline).getTime() - Date.now()) / 864e5));
       box.innerHTML = w && !data.open
-        ? `<a class="card goal-card idea-card" href="ideas.html"><span class="gi">🏆</span><span style="flex:1;min-width:0"><b>İdeya müsabiqəsinin ${ws.length > 1 ? "qalibləri" : "qalibi"}: ${ws.map((x) => esc(x.name)).join(" və ")}</b><span class="muted small">${ws.length > 1 ? "Qalib ideyalara bax 🎉" : `“${esc(w.body.slice(0, 90))}${w.body.length > 90 ? "…" : ""}”`}</span></span><span class="muted">›</span></a>`
+        ? `<a class="card goal-card idea-card" href="ideas.html"><span class="gi">🏆</span><span style="flex:1;min-width:0"><b>İdeya müsabiqəsinin ${ws.length > 1 ? "qalibləri" : "qalibi"}: ${ws.map((x) => esc(x.name)).join(", ")}</b><span class="muted small">${ws.length > 1 ? "Qalib ideyalara bax 🎉" : `“${esc(w.body.slice(0, 90))}${w.body.length > 90 ? "…" : ""}”`}</span></span><span class="muted">›</span></a>`
         : `<a class="card goal-card idea-card" href="ideas.html"><span class="gi">💡</span><span style="flex:1;min-width:0"><b>İdeya müsabiqəsi — sayta nə əlavə edək?</b><span class="muted small">Ən yaxşı ideya Yeni ildə sayta qoyulacaq, sahibinə <b>2 AZN kontur</b> 🎁 · ${days ? `${days} gün qalıb` : "bu gün son gündür"}${n ? ` · sən ${n}/${data.limit} yazmısan` : ""}</span></span><span class="btn btn-primary btn-sm">${n ? "Bax →" : "Yaz →"}</span></a>`;
     }
 

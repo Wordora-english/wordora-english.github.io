@@ -1,5 +1,5 @@
 -- =====================================================================
---  WORDORA — 💡 İdeya müsabiqəsi: 2 qalib
+--  WORDORA — 💡 İdeya müsabiqəsi: 3 qalibə qədər
 --  48-ideas.sql-dən SONRA işə salın. Təkrar işə salmaq təhlükəsizdir.
 -- =====================================================================
 drop index if exists public.ideas_one_winner;
@@ -35,8 +35,8 @@ language plpgsql security definer set search_path = ''
 as $$
 begin
   if not public.is_admin() then raise exception 'Bu əməliyyat yalnız admin üçündür'; end if;
-  if p_winner is true and (select count(*) from public.ideas where winner and id <> p_id) >= 2 then
-    raise exception 'Ən çox 2 qalib seçmək olar. Əvvəlcə birinin qalibliyini ləğv edin.';
+  if p_winner is true and (select count(*) from public.ideas where winner and id <> p_id) >= 3 then
+    raise exception 'Ən çox 3 qalib seçmək olar. Əvvəlcə birinin qalibliyini ləğv edin.';
   end if;
   update public.ideas
      set star = coalesce(p_star, star),
@@ -47,3 +47,6 @@ end;
 $$;
 revoke execute on function public.admin_idea_mark(bigint, boolean, boolean, text) from public, anon;
 grant  execute on function public.admin_idea_mark(bigint, boolean, boolean, text) to authenticated;
+
+-- Dekabr 2026 qalibləri (müəllimin seçimi): Wordora xəritəsi, film kəsitləri ilə shadowing, Wordora olimpiadası
+update public.ideas set winner = (id in (2, 8, 18)) where winner or id in (2, 8, 18);
