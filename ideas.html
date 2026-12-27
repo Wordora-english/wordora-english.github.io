@@ -79,22 +79,22 @@
 
     function render() {
       const mine = info.mine || [], left = info.limit - mine.length, open = info.open;
-      const w = info.winner;
+      const ws = info.winners || (info.winner ? [info.winner] : []), w = ws.length;
       app.innerHTML = `
         <section class="i-hero">
           <div class="big">💡</div>
           <h1>İdeya müsabiqəsi</h1>
           <p>Wordora-ya nə əlavə olunsa, sənin üçün daha faydalı və maraqlı olar? Fikrini yaz!</p>
-          ${open ? `<div class="cd" id="cd"></div><p class="small" style="margin-top:8px;opacity:.85">Son gün: <b>25 dekabr</b></p>` : `<p class="small" style="margin-top:12px"><b>İdeya qəbulu bitdi.</b> ${w ? "Qalib seçildi 🎉" : "Qalib Yeni ildə elan olunacaq."}</p>`}
+          ${open ? `<div class="cd" id="cd"></div><p class="small" style="margin-top:8px;opacity:.85">Son gün: <b>25 dekabr</b></p>` : `<p class="small" style="margin-top:12px"><b>İdeya qəbulu bitdi.</b> ${w ? (w > 1 ? "Qaliblər seçildi 🎉" : "Qalib seçildi 🎉") : "Qaliblər Yeni ildə elan olunacaq."}</p>`}
         </section>
 
-        ${w ? `<div class="winner"><div class="big">🏆</div><b style="font-family:var(--display);font-size:1.3rem">Qalib ideya</b>
-          <blockquote>“${esc(w.body)}”</blockquote><div><b>${esc(w.name)}</b> <span class="muted">· ${esc(classLabel(w.class))}</span></div>
-          <p class="small muted" style="margin:.5rem 0 0">Bu ideya Yeni ildə sayta hədiyyə kimi əlavə olunacaq 🎁</p></div>` : ""}
+        ${ws.map((x, k) => `<div class="winner"><div class="big">🏆</div><b style="font-family:var(--display);font-size:1.3rem">${w > 1 ? `${k + 1}-ci qalib` : "Qalib ideya"}</b>
+          <blockquote>“${esc(x.body)}”</blockquote><div><b>${esc(x.name)}</b> <span class="muted">· ${esc(classLabel(x.class))}</span></div>
+          <p class="small muted" style="margin:.5rem 0 0">Bu ideya Yeni ildə sayta hədiyyə kimi əlavə olunacaq 🎁</p></div>`).join("")}
 
         <div class="prize">
-          <div><div class="ic">🎁</div><b>Sayta hədiyyə</b><span>Ən yaxşı ideya Yeni ildə sayta əlavə olunacaq — hamı üçün</span></div>
-          <div class="gold"><div class="ic">🏆</div><b>2 AZN kontur</b><span>Ən gözəl ideyanın sahibinə hədiyyə</span></div>
+          <div><div class="ic">🎁</div><b>Sayta hədiyyə</b><span>Ən yaxşı ideyalar Yeni ildə sayta əlavə olunacaq — hamı üçün</span></div>
+          <div class="gold"><div class="ic">🏆</div><b>2 qalib · 2 AZN kontur</b><span>Hər qalibə hədiyyə</span></div>
         </div>
 
         ${info.student && open ? `<section class="card i-form">

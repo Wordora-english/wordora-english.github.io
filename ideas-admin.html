@@ -46,16 +46,16 @@
 
     function render() {
       const list = rows.filter((r) => filter === "all" || (filter === "star" ? r.star || r.winner : r.winner));
-      const people = new Set(rows.map((r) => r.code)).size, win = rows.find((r) => r.winner);
+      const people = new Set(rows.map((r) => r.code)).size, wins = rows.filter((r) => r.winner);
       const open = Date.now() <= DEADLINE.getTime();
       app.innerHTML = `
         <h1 style="margin:.2rem 0">💡 İdeya müsabiqəsi</h1>
-        <p class="muted" style="margin:0 0 14px">${open ? `Qəbul açıqdır — <b>25 dekabr 23:59</b>-a qədər. Şagirdlər portalda kartı görür.` : "Qəbul bitib."} Hər şagird ən çox 3 ideya yaza bilər. Qalib: 2 AZN kontur + ideya Yeni ildə sayta əlavə olunur.</p>
-        <div class="kp"><div><b>${rows.length}</b><span>ideya</span></div><div><b>${people}</b><span>şagird</span></div><div><b>${rows.filter((r) => r.star).length}</b><span>⭐ seçilmiş</span></div><div><b>${win ? "🏆" : "—"}</b><span>${win ? esc(win.name) : "qalib seçilməyib"}</span></div></div>
+        <p class="muted" style="margin:0 0 14px">${open ? `Qəbul açıqdır — <b>25 dekabr 23:59</b>-a qədər. Şagirdlər portalda kartı görür.` : "Qəbul bitib."} Hər şagird ən çox 3 ideya yaza bilər. 2 qalib seçə bilərsiniz: hər birinə 2 AZN kontur + ideyalar Yeni ildə sayta əlavə olunur.</p>
+        <div class="kp"><div><b>${rows.length}</b><span>ideya</span></div><div><b>${people}</b><span>şagird</span></div><div><b>${rows.filter((r) => r.star).length}</b><span>⭐ seçilmiş</span></div><div><b>${wins.length}/2 🏆</b><span>${wins.length ? wins.map((x) => esc(x.name)).join(", ") : "qalib seçilməyib"}</span></div></div>
         <div class="tabs" style="margin-bottom:12px">
           <button class="tab ${filter === "all" ? "active" : ""}" data-f="all">Hamısı (${rows.length})</button>
           <button class="tab ${filter === "star" ? "active" : ""}" data-f="star">⭐ Seçilmişlər</button>
-          <button class="tab ${filter === "win" ? "active" : ""}" data-f="win">🏆 Qalib</button>
+          <button class="tab ${filter === "win" ? "active" : ""}" data-f="win">🏆 Qaliblər</button>
           <button class="tab" id="copy">📋 Hamısını kopyala</button>
         </div>
         ${list.length ? list.map((r) => `<div class="idea ${r.winner ? "win" : r.star ? "star" : ""}" data-id="${r.id}">
@@ -77,6 +77,7 @@
         const id = Number(el.dataset.id), r = rows.find((x) => x.id === id);
         el.querySelector("[data-star]").addEventListener("click", () => mark(id, { p_star: !r.star }));
         el.querySelector("[data-win]").addEventListener("click", () => {
+          if (!r.winner && rows.filter((x) => x.winner).length >= 2) return toast("Ən çox 2 qalib seçmək olar. Əvvəlcə birinin qalibliyini ləğv edin.", "err");
           if (!r.winner && !confirm(`"${r.name}" qalib seçilsin? Şagirdlər qalibi və ideyanı görəcək.`)) return;
           mark(id, { p_winner: !r.winner });
         });

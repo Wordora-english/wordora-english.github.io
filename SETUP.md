@@ -109,6 +109,7 @@ Supabase → **SQL Editor** → **New query** → aşağıdakı faylları **ard�
 44. `supabase/48-ideas.sql` — 💡 İdeya müsabiqəsi: şagird 25 dekabra qədər 3 ideya yazır; müəllim Admin panel → 💡 İdeyalar-da ulduz qoyur və qalibi seçir
 45. `supabase/49-yttm.sql` — 📋 Cavab kartı skanı (telefonla skan, açarlar, Excel) — `kart/` qovluğunda
 46. `supabase/50-kart-wordora.sql` — Cavab kartı Wordora-nın öz sistemi: adminlər ortaq hesabda, şagirdlər Wordora şagirdləri (daimi iş nömrəsi, sinif siyahıları), şagird nəticəsini portalda görür
+47. `supabase/51-ideas-two-winners.sql` — 💡 İdeya müsabiqəsi: 2 qalib (hər birinə 2 AZN kontur)
 
 Hər dəfə: GitHub-da faylı aç → **Copy raw file** → Supabase-ə yapışdır → **Run** → "Success".
 
