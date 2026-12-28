@@ -73,12 +73,16 @@ export function startExamGuard(guard, hooks = {}) {
 
   function splitNow() {
     if (!touch) return false;
+    // iPhone-da barmaqla böyüdəndə (və ya iki dəfə toxunanda) innerWidth kiçilir — bu, ekranın bölünməsi deyil
+    const vv = window.visualViewport;
+    if (vv && vv.scale > 1.01) return false;
+    const w = Math.max(innerWidth, document.documentElement.clientWidth || 0);
     const sw = Math.min(screen.width, screen.availWidth || screen.width);
     const sh = Math.min(screen.height, screen.availHeight || screen.height);
     const landscape = innerWidth > innerHeight;
     const fullW = landscape ? Math.max(sw, sh) : Math.min(sw, sh);
     const fullH = landscape ? Math.min(sw, sh) : Math.max(sw, sh);
-    if (innerWidth < fullW * 0.8) return true;                     // yan-yana bölünmə / kiçik pəncərə
+    if (w < fullW * 0.8) return true;                              // yan-yana bölünmə / kiçik pəncərə
     if (!typing() && innerHeight < fullH * 0.55) return true;      // üst-alt bölünmə (klaviatura açıq deyilsə)
     return false;
   }

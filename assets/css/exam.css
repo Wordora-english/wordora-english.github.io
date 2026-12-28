@@ -1,6 +1,8 @@
 /* =========================================================
    WORDORA — sınaq səhifəsi
    ========================================================= */
+html, body { touch-action: manipulation; }   /* iki dəfə toxunanda səhifə böyüməsin (iPhone) */
+.exam-pdf { touch-action: pan-x pan-y; }      /* PDF-i öz böyütməmiz idarə edir */
 body { background: var(--exam-bg, #eceaf4); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 input, textarea { -webkit-user-select: text; user-select: text; }
 @media print { body * { display: none !important; } }
