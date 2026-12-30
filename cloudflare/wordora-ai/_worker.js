@@ -51,7 +51,9 @@ export default { fetch: async function handler(req, env) {
     let lastErr;
     for (const model of MODELS) {
       try {
-        const stream = await env.AI.run(model, { messages, stream: true, max_tokens: 900, temperature: 0.4 });
+        const opts = { messages, stream: true, max_tokens: 1200, temperature: 0.4 };
+        if (model.includes("gemma")) opts.chat_template_kwargs = { enable_thinking: false };   // gizli "düşünmə" olmasın — cavab dərhal yazılsın
+        const stream = await env.AI.run(model, opts);
         return new Response(stream, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store", "X-Left": String(g.left), "X-Limit": String(g.limit), ...cors(o) } });
       } catch (e) { lastErr = e; }
     }
