@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wordora AI — Wordora</title>
+  <meta name="theme-color" content="#0e1f3d">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("wd_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <style>
+    body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+    .ai-wrap { flex: 1; width: 100%; max-width: 780px; margin: 0 auto; padding: 12px 16px 0; display: flex; flex-direction: column; }
+    .ai-hero { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; color: #fff; margin-bottom: 10px; position: relative; overflow: hidden;
+      background: radial-gradient(120% 140% at 0% 0%, #6a4be0 0%, #3a2aa6 50%, #1b1560 100%); }
+    .ai-hero .bot { width: 48px; height: 48px; border-radius: 14px; background: rgba(255,255,255,.14); display: grid; place-items: center; font-size: 1.7rem; flex: none; }
+    .ai-hero h1 { margin: 0; font-size: 1.3rem; color: #fff; }
+    .ai-hero p { margin: 0; font-size: .86rem; opacity: .85; }
+    .ai-hero .left { margin-left: auto; text-align: right; font-size: .78rem; opacity: .9; white-space: nowrap; }
+    .ai-hero .left b { display: block; font: 800 1.35rem/1 var(--display); }
+    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .modes button { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 12px; padding: .55rem .4rem; font: 600 .86rem var(--font); cursor: pointer; }
+    .modes button.on { background: var(--indigo, #3a32b5); border-color: var(--indigo, #3a32b5); color: #fff; }
+    .chat { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 4px 0 12px; }
+    .msg { max-width: 88%; padding: 10px 13px; border-radius: 16px; line-height: 1.5; font-size: .97rem; word-wrap: break-word; overflow-wrap: anywhere; }
+    .msg.u { align-self: flex-end; background: var(--indigo, #3a32b5); color: #fff; border-bottom-right-radius: 5px; white-space: pre-wrap; }
+    .msg.a { align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 5px; }
+    .msg.a p { margin: 0 0 .5em; } .msg.a p:last-child { margin: 0; }
+    .msg.a ul, .msg.a ol { margin: .2em 0 .5em; padding-left: 1.3em; }
+    .msg.a code { background: var(--soft); padding: .05em .35em; border-radius: 5px; font-size: .92em; }
+    .msg.a h4 { margin: .4em 0 .3em; font-size: 1rem; }
+    .msg.err { align-self: center; background: var(--bad-bg, #fde8ec); color: var(--bad, #c0263b); font-size: .9rem; text-align: center; }
+    .typing i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); margin: 0 2px; animation: tp 1s infinite; }
+    .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+    @keyframes tp { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+    .chips button { border: 1px dashed var(--line); background: transparent; color: var(--text); border-radius: 99px; padding: .35rem .75rem; font: 500 .84rem var(--font); cursor: pointer; }
+    .hello { text-align: center; color: var(--muted); padding: 18px 8px 6px; font-size: .93rem; }
+    .hello b { display: block; color: var(--text); font: 700 1.1rem var(--display); margin-bottom: .2rem; }
+    .composer { position: sticky; bottom: 0; background: var(--bg, #f6f5fb); padding: 8px 0 max(10px, env(safe-area-inset-bottom)); }
+    .composer form { display: flex; gap: 8px; align-items: flex-end; }
+    .composer textarea { flex: 1; resize: none; min-height: 46px; max-height: 160px; font-size: 1rem; line-height: 1.4; padding: .65rem .85rem; border-radius: 14px; }
+    .composer .send { width: 46px; height: 46px; border-radius: 14px; border: 0; background: var(--indigo, #3a32b5); color: #fff; font-size: 1.2rem; cursor: pointer; flex: none; }
+    .composer .send:disabled { opacity: .5; }
+    .foot { display: flex; justify-content: space-between; gap: 8px; font-size: .74rem; color: var(--muted); margin-top: 5px; }
+    .foot button { border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
+    .blocked { text-align: center; padding: 34px 18px; }
+    .blocked .big { font-size: 2.6rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="index.html"><img src="assets/img/logo-icon.png" alt=""><span>WORD<span class="ora">ORA</span></span></a>
+      <nav class="topbar-actions"><a class="btn btn-ghost btn-sm" href="portal.html">← Portal</a></nav>
+    </div>
+  </header>
+  <div class="ai-wrap" id="app"><div class="spinner"></div></div>
+
+  <script type="module">
+    import { sb, configured, getMyProfile, esc, toast, translateError } from "./assets/js/app.js";
+    const AI_URL = "https://wordora-ai.pages.dev/chat";
+    const app = document.getElementById("app");
+    const $ = (id) => document.getElementById(id);
+    const MODES = {
+      chat: { t: "💬 Sual ver", hello: "Qrammatika, söz, tərcümə, cümlə yoxlama — nə lazımdırsa soruş.", ph: "Sualını yaz…",
+        chips: ["Present Perfect nə vaxt işlənir?", "“Achieve” sözünün mənası və nümunələr", "Bu cümləmi yoxla: He don't like apples.", "Esse üçün plan qurmağa kömək et"] },
+      talk: { t: "🗣️ Danışıq", hello: "İngiliscə yazışaq — AI sənə suallar verəcək və səhvlərini nəzakətlə göstərəcək.", ph: "Write in English…",
+        chips: ["Let's talk about my school", "Let's talk about hobbies", "Let's talk about travelling", "Let's talk about films"] },
+      quiz: { t: "🎯 Mini-test", hello: "Mövzunu yaz — AI sənə 5 sual verəcək, cavablarını yoxlayıb izah edəcək.", ph: "Mövzu: məsələn, Past Simple",
+        chips: ["Past Simple", "Prepositions (in, on, at)", "Phrasal verbs", "Conditionals"] },
+    };
+    let me, status, mode = "chat", busy = false;
+    let hist = { chat: [], talk: [], quiz: [] };
+    const KEY = () => "wd_ai_" + (me?.id || "x");
+    const saveHist = () => { try { localStorage.setItem(KEY(), JSON.stringify({ hist, mode })); } catch {} };
+    const loadHist = () => { try { const s = JSON.parse(localStorage.getItem(KEY()) || "null"); if (s?.hist) { hist = { chat: [], talk: [], quiz: [], ...s.hist }; mode = MODES[s.mode] ? s.mode : "chat"; } } catch {} };
+
+    // Sadə Markdown: **qalın**, `kod`, siyahılar, başlıqlar
+    function md(text) {
+      const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>");
+      const out = []; let list = null;
+      for (const raw of text.split("\n")) {
+        const l = raw.trimEnd();
+        const ul = l.match(/^\s*[-*•]\s+(.*)/), ol = l.match(/^\s*(\d+)[.)]\s+(.*)/), h = l.match(/^#{1,4}\s+(.*)/);
+        if (ul || ol) {
+          const tag = ul ? "ul" : "ol";
+          if (!list || list.tag !== tag) { if (list) out.push(`</${list.tag}>`); out.push(`<${tag}>`); list = { tag }; }
+          out.push(`<li>${inline(ul ? ul[1] : ol[2])}</li>`); continue;
+        }
+        if (list) { out.push(`</${list.tag}>`); list = null; }
+        if (h) out.push(`<h4>${inline(h[1])}</h4>`);
+        else if (l.trim()) out.push(`<p>${inline(l)}</p>`);
+      }
+      if (list) out.push(`</${list.tag}>`);
+      return out.join("");
+    }
+
+    function render() {
+      const M = MODES[mode];
+      app.innerHTML = `
+        <section class="ai-hero"><div class="bot">🤖</div><div><h1>Wordora AI</h1><p>İngilis dili köməkçin</p></div>
+          <div class="left">${status.admin ? "admin" : "bu gün"}<b id="left">${status.left}</b>sual qalıb</div></section>
+        <div class="modes">${Object.entries(MODES).map(([k, v]) => `<button type="button" data-m="${k}" class="${k === mode ? "on" : ""}">${v.t}</button>`).join("")}</div>
+        <div class="chat" id="chat"></div>
+        <div class="composer">
+          <form id="f"><textarea id="q" rows="1" maxlength="2500" placeholder="${esc(M.ph)}"></textarea><button class="send" id="send" aria-label="Göndər">➤</button></form>
+          <div class="foot"><span>AI səhv edə bilər — vacib şeyi müəllimdən soruş.</span><button type="button" id="new">Yeni söhbət</button></div>
+        </div>`;
+      drawChat();
+      app.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { if (busy) return; mode = b.dataset.m; saveHist(); render(); });
+      const q = $("q");
+      const grow = () => { q.style.height = "auto"; q.style.height = Math.min(160, q.scrollHeight + 2) + "px"; };
+      q.addEventListener("input", grow);
+      q.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !matchMedia("(pointer: coarse)").matches) { e.preventDefault(); $("f").requestSubmit(); } });
+      $("f").onsubmit = (e) => { e.preventDefault(); const v = q.value.trim(); if (v) { q.value = ""; grow(); ask(v); } };
+      $("new").onclick = () => { if (busy) return; hist[mode] = []; saveHist(); drawChat(); };
+    }
+
+    function drawChat() {
+      const c = $("chat"), M = MODES[mode], h = hist[mode];
+      c.innerHTML = h.length ? h.map((m) => `<div class="msg ${m.role === "user" ? "u" : "a"}">${m.role === "user" ? esc(m.content) : md(m.content)}</div>`).join("")
+        : `<div class="hello"><b>Salam${me.full_name ? ", " + esc(me.full_name.split(" ")[0]) : ""}! 👋</b>${esc(M.hello)}</div><div class="chips">${M.chips.map((x) => `<button type="button" data-c="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
+      c.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => ask(b.dataset.c));
+      window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function errMsg(code, lim) {
+      return { limit: `Bu günlük ${lim || status.limit} sual limiti bitdi. Sabah yenə gəl! 🌙`, exam: "Sınaq yazarkən AI işləmir. Sınağı bitirəndən sonra istifadə edə bilərsən.",
+        login: "Giriş vaxtı bitib. Səhifəni yenilə və yenidən daxil ol.", ai: "AI hazırda məşğuldur. Bir az sonra yenə yoxla.", db: "Bağlantı problemi. Bir az sonra yenə yoxla." }[code]
+        || "Xəta baş verdi. Bir az sonra yenə yoxla.";
+    }
+
+    async function ask(text) {
+      if (busy) return;
+      if (status.left <= 0) return toast(errMsg("limit"), "err");
+      busy = true; $("send").disabled = true;
+      const h = hist[mode], m0 = mode;
+      h.push({ role: "user", content: text });
+      drawChat();
+      const c = $("chat");
+      const bubble = document.createElement("div"); bubble.className = "msg a"; bubble.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+      c.appendChild(bubble); window.scrollTo(0, document.body.scrollHeight);
+      let answer = "";
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session) throw Object.assign(new Error("login"), { code: "login" });
+        const res = await fetch(AI_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+          body: JSON.stringify({ mode: m0, messages: h.slice(-12) }) });
+        if (!res.ok) { const j = await res.json().catch(() => ({})); throw Object.assign(new Error(j.error || "x"), { code: j.error, lim: j.limit }); }
+        const left = res.headers.get("X-Left"); if (left !== null) { status.left = Number(left); $("left").textContent = status.left; }
+        const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "", last = 0;
+        for (;;) {
+          const { value, done } = await reader.read(); if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let i;
+          while ((i = buf.indexOf("\n")) >= 0) {
+            const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+            if (!line.startsWith("data:")) continue;
+            const d = line.slice(5).trim(); if (d === "[DONE]") continue;
+            try { const j = JSON.parse(d); answer += j.response ?? j.choices?.[0]?.delta?.content ?? ""; } catch {}
+          }
+          if (Date.now() - last > 60 && answer) { last = Date.now(); bubble.innerHTML = md(answer); window.scrollTo(0, document.body.scrollHeight); }
+        }
+        if (!answer.trim()) throw Object.assign(new Error("ai"), { code: "ai" });
+        bubble.innerHTML = md(answer);
+        h.push({ role: "assistant", content: answer });
+        if (h.length > 40) h.splice(0, h.length - 40);
+        saveHist();
+      } catch (e) {
+        h.pop();   // cavabsız sual tarixçədə qalmasın
+        bubble.className = "msg err"; bubble.textContent = errMsg(e.code, e.lim);
+        if (e.code === "limit") { status.left = 0; $("left").textContent = 0; }
+      } finally {
+        busy = false; const s = $("send"); if (s) s.disabled = false;
+      }
+    }
+
+    async function start() {
+      if (!configured) { app.innerHTML = '<div class="card empty">Sayt hələ bazaya qoşulmayıb.</div>'; return; }
+      me = await getMyProfile().catch(() => null);
+      if (!me) { location.href = "login.html"; return; }
+      const { data, error } = await sb.rpc("ai_status");
+      if (error) { app.innerHTML = `<div class="card empty">${esc(translateError(error))}</div>`; return; }
+      status = data;
+      if (status.exam) {
+        app.innerHTML = `<div class="card blocked"><div class="big">📝</div><h2>Sınaq gedir</h2><p class="muted">Sınaq yazarkən Wordora AI işləmir. Sınağı bitirəndən sonra yenə gəl.</p><a class="btn btn-primary" href="portal.html">Portala qayıt</a></div>`;
+        return;
+      }
+      loadHist(); render();
+    }
+    start();
+  </script>
+  <script src="assets/js/newyear.js?v=1" defer></script>
+</body>
+</html>
