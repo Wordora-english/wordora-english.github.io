@@ -85,8 +85,10 @@
     // Sadə Markdown: **qalın**, `kod`, siyahılar, başlıqlar
     function md(text) {
       const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>");
+      text = text.replace(/\$?\\(right|long)?arrow\$?|\$?\\to\$?|\$?\\Rightarrow\$?/g, "→").replace(/\$?\\leftarrow\$?/g, "←").replace(/\$([^$\n]{1,40})\$/g, "$1");
       const out = []; let list = null;
       for (const raw of text.split("\n")) {
+        if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(raw)) { if (list) { out.push(`</${list.tag}>`); list = null; } out.push('<hr style="border:0;border-top:1px solid var(--line);margin:.6em 0">'); continue; }
         const l = raw.trimEnd();
         const ul = l.match(/^\s*[-*•]\s+(.*)/), ol = l.match(/^\s*(\d+)[.)]\s+(.*)/), h = l.match(/^#{1,4}\s+(.*)/);
         if (ul || ol) {
