@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wordora xəritəsi — Wordora</title>
+  <meta name="theme-color" content="#0e1f3d">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("wd_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <style>
+    .sea { border-radius: 22px; overflow: hidden; background: radial-gradient(circle at 50% 45%, #c9ebff, #7cc0ee 75%); border: 1px solid var(--line); } [data-theme="dark"] .sea { background: radial-gradient(circle at 50% 45%, #24457a, #0d1f42 78%); }
+    .sea svg { display: block; width: 100%; height: auto; } .ct { cursor: pointer; } .ct path { stroke: #fff; stroke-width: 3; transition: filter .2s; } .ct:hover path, .ct.on path { filter: brightness(1.08) drop-shadow(0 3px 5px rgba(0,0,0,.3)); } .ct.on path { stroke: #0e1f3d; stroke-width: 4; } .ct:focus-visible { outline: none; } .ct:focus-visible path { stroke: #0e1f3d; }
+    .ct text { font-family: var(--display); font-weight: 800; text-anchor: middle; fill: #0e1f3d; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: 5px; pointer-events: none; }
+    .m-top { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; } .m-top h1 { margin: 0; font-size: 1.7rem; } .m-top p { margin: 0; color: var(--muted); }
+    .m-sum { font: 800 1.5rem var(--display); white-space: nowrap; } .m-sum small { font: 500 .82rem var(--font); color: var(--muted); }
+    .cp { margin-top: 14px; } .cp h2 { margin: 0 0 2px; } .city { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); } .city .f { font-size: 1.4rem; } .city small { color: var(--muted); display: block; }
+    .bar { height: 9px; border-radius: 9px; background: var(--soft); overflow: hidden; margin: 5px 0 4px; } .bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #7b4fe0, #f5b400); }
+    .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 14px; } .duo h3 { margin: 0 0 8px; }
+    .rk { width: 100%; border-collapse: collapse; font-size: .92rem; } .rk td { padding: 8px 6px; border-top: 1px solid var(--line); } .rk tr:first-child td { border-top: 0; }
+    .rk td:first-child { width: 34px; font-weight: 700; } .rk td:last-child { text-align: right; font-weight: 700; white-space: nowrap; } .rk tr.me td { background: var(--soft); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="index.html"><img src="assets/img/logo-icon.png" alt=""><span>WORD<span class="ora">ORA</span></span></a>
+      <nav class="topbar-actions"><a class="btn btn-ghost btn-sm" href="portal.html">← Portal</a></nav>
+    </div>
+  </header>
+  <main class="container" style="max-width:940px;padding-top:14px;padding-bottom:40px">
+    <div id="rib"></div>
+    <div id="app"><div class="spinner"></div></div>
+  </main>
+  <script type="module">
+    import { sb, configured, getMyProfile, esc, toast, translateError, classLabel } from "./assets/js/app.js";
+    import { startGuard } from "./assets/js/guard.js";
+    import { SHAPES } from "./assets/js/map-shapes.js";
+    import { giftRibbon, confetti } from "./assets/js/gift.js";
+    const C = { noun: ["Noun Land", "İsim və artikl", "#ff8fa3"], pron: ["Pronounia", "Əvəzlik və miqdar", "#ffc266"], adj: ["Adjectiva", "Sifət və zərf", "#8fd68a"], tense: ["Tensetan", "Zamanlar", "#7db8f5"],
+      verb: ["Verbia", "Feil", "#b79af5"], syntax: ["Syntaxia", "Mürəkkəb cümlə", "#f09cc4"], prep: ["Preposia", "Önlük və bağlayıcı", "#6fd3c5"], vocab: ["Vocabia", "Söz ehtiyatı", "#ffe07d"] };
+    let me, D, sel = null; const app = document.getElementById("app");
+    const inC = (k) => D.cities.filter((c) => c.country === k), won = (k) => inC(k).every((c) => c.mine), first = () => (me.full_name || "").trim().split(" ")[0];
+    const pr = (c) => c.mine ? 1 : Math.min(.99, c.ok / c.need);
+    async function load() {
+      const { data, error } = await sb.rpc("map_info");
+      if (error) { app.innerHTML = `<div class="card empty">${esc(translateError(error))}</div>`; return; }
+      D = data; if (!sel) sel = (D.cities.find((c) => D.new.includes(c.id)) || [...D.cities].filter((c) => !c.mine).sort((a, b) => pr(b) - pr(a))[0] || D.cities[0]).country;
+      draw();
+      if (D.new.length) { confetti(); toast(`🚩 Fəth etdin: ${D.cities.filter((c) => D.new.includes(c.id)).map((c) => c.name).join(", ")}`, "ok"); }
+    }
+    function svg() {
+      return `<svg viewBox="0 40 800 560" role="group" aria-label="Wordora xəritəsi"><path d="${SHAPES.coast}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="22"/><path d="${SHAPES.coast}" fill="#fffaf0"/>${Object.entries(C).sort((a, b) => (a[0] === sel) - (b[0] === sel)).map(([k, m]) => {
+        const S = SHAPES[k], cs = inC(k), avg = cs.reduce((a, c) => a + pr(c), 0) / cs.length, w = won(k);
+        return `<g class="ct ${k === sel ? "on" : ""}" data-k="${k}" tabindex="0" role="button" aria-label="${m[0]}, ${cs.filter((c) => c.mine).length} / ${cs.length} şəhər"><path d="${S.d}" fill="${m[2]}" fill-opacity="${(.42 + avg * .58).toFixed(2)}"/>
+          ${cs.map((c, i) => { const [x, y] = S.p[i]; return c.mine ? `<g transform="translate(${x},${y})"><line y2="-27" stroke="#0e1f3d" stroke-width="3"/><path d="M1 -27L21 -21L1 -14Z" fill="#d3263f" style="stroke:none"/></g>` : `<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#0e1f3d" stroke-width="2.5"/>`; }).join("")}
+          <text x="${S.c[0]}" y="${S.c[1]}" font-size="25">${m[0]}</text>${w ? `<text x="${S.c[0]}" y="${S.c[1] + 27}" font-size="22">👑 ${esc(first())}</text>` : `<text x="${S.c[0]}" y="${S.c[1] + 23}" font-size="18">${cs.filter((c) => c.mine).length}/${cs.length}</text>`}</g>`; }).join("")}</svg>`;
+    }
+    function draw() {
+      const n = D.cities.filter((c) => c.mine).length, all = n === D.cities.length, k = sel, cs = inC(k);
+      app.innerHTML = `<div class="m-top"><div><h1>🗺️ Wordora xəritəsi</h1><p>Ölkə qaydadır, şəhər mövzudur. Yaxşı bildiyin şəhərə bayrağın sancılır.</p></div><div class="m-sum">🚩 ${n}/${D.cities.length} <small>şəhər</small> · ${Object.keys(C).filter(won).length}/8 <small>ölkə</small></div></div>
+        ${all ? '<div class="card" style="text-align:center;margin-bottom:12px"><div style="font-size:2.6rem">👑</div><h2 style="margin:0">Xəritənin fatehi sənsən!</h2><p class="muted">Bütün ölkələri fəth etmisən. Gülnar müəlliməyə göstər!</p></div>' : ""}
+        <div class="sea">${svg()}</div>
+        <section class="card cp" id="cp"><h2>${C[k][0]} ${won(k) ? "👑" : ""}</h2><p class="muted" style="margin:0 0 8px">${C[k][1]}</p>
+          ${cs.map((c) => { const pc = c.n ? Math.round(c.ok / c.n * 100) : 0; return `<div class="city"><span class="f">${c.mine ? "🚩" : "🏙️"}</span><div><b lang="en">${esc(c.name)}</b>${c.mine ? `<small>Sənindir! Bu şəhərdə ${c.holders} bayraq var.</small>` : `<div class="bar"><i style="width:${pr(c) * 100}%"></i></div><small>${Math.min(c.ok, c.need)}/${c.need} düzgün cavab${c.n ? ` · dəqiqlik ${pc}%${c.ok >= c.need && pc < 70 ? " (70% lazımdır, səhvlərini düzəlt)" : ""}` : ""}</small>`}${c.first ? `<small>İlk fateh: ${esc(c.first)}</small>` : ""}</div><a class="btn btn-sm ${c.mine ? "btn-ghost" : "btn-primary"}" href="bank.html?t=${encodeURIComponent(c.topic)}">${c.mine ? "Təkrar" : "Fəth et"}</a></div>`; }).join("")}</section>
+        <div class="duo"><section class="card"><h3>Necə fəth etmək olar?</h3><p style="margin:0 0 .5em">Şəhərin mövzusunda lazımi sayda düzgün cavab topla. Dəqiqliyin ən azı 70% olmalıdır.</p><p style="margin:0 0 .5em"><b>Sual bankı, gündəlik məşq və sınaqların</b> hamısı sayılır.</p><p style="margin:0">Ölkənin bütün şəhərləri səninkidirsə, ölkədə adın yazılmış bayraq qalxır.</p></section>
+        <section class="card"><h3>🏆 Ən böyük fatehlər</h3>${D.top.length ? `<table class="rk">${D.top.map((t, i) => `<tr class="${t.me ? "me" : ""}"><td>${["🥇", "🥈", "🥉"][i] || i + 1}</td><td>${esc(t.name)} <span class="muted small">${esc(classLabel(t.class))}</span></td><td>🚩 ${t.n}</td></tr>`).join("")}</table>` : '<p class="muted">Hələ heç kim bayraq sancmayıb. Birinci sən ol!</p>'}</section></div>`;
+      app.querySelectorAll(".ct").forEach((g) => { const go = () => { sel = g.dataset.k; draw(); document.getElementById("cp").scrollIntoView({ behavior: "smooth", block: "nearest" }); }; g.onclick = go; g.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
+    }
+    async function start() {
+      if (!configured) return;
+      me = await getMyProfile().catch(() => null);
+      if (!me) { location.href = "login.html"; return; }
+      if (me.status !== "approved" && me.role !== "admin") { location.href = "portal.html"; return; }
+      startGuard({ me, page: "xəritə", onBlocked: () => location.reload() });
+      giftRibbon(document.getElementById("rib"), 0);
+      await load();
+    }
+    start();
+  </script>
+  <script src="assets/js/newyear.js?v=1" defer></script>
+</body>
+</html>

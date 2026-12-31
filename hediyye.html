@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yeni il hədiyyəsi — Wordora</title>
+  <meta name="theme-color" content="#0e1f3d">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("wd_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <style>
+    .gh { text-align: center; padding: 34px 18px 30px; border-radius: 26px; color: #fff; position: relative; overflow: hidden; margin-bottom: 18px; background: radial-gradient(110% 100% at 50% 0%, #5b3fd6 0%, #2a1d86 55%, #120d42 100%); }
+    .gh h1 { color: #fff; font-size: clamp(1.7rem, 7vw, 2.6rem); margin: .2rem 0 .3rem; } .gh h1 b { color: #f6c85c; } .gh p { margin: 0 auto; max-width: 480px; opacity: .9; }
+    .boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .gb { position: relative; min-height: 292px; border-radius: 22px; border: 0; padding: 0; background: none; font: inherit; color: inherit; text-align: center; perspective: 900px; }
+    .gb .wrap { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 22px; cursor: pointer; background: linear-gradient(145deg, var(--a), var(--b)); color: #fff; box-shadow: var(--shadow); overflow: hidden; transition: transform .6s, opacity .6s; z-index: 2; font: 700 1.05rem var(--display); }
+    .gb .wrap::before { content: ""; position: absolute; left: calc(50% - 17px); top: 0; bottom: 0; width: 34px; background: var(--r); } .gb .wrap::after { content: ""; position: absolute; top: 38%; left: 0; right: 0; height: 34px; background: var(--r); }
+    .gb .bow { position: absolute; left: 50%; top: calc(38% + 17px); transform: translate(-50%, -50%); font-size: 4.6rem; z-index: 1; } .gb .tap { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 1; } .gb .tap span { background: rgba(0,0,0,.4); border-radius: 99px; padding: .4rem .9rem; }
+    .gb .wrap:hover { transform: rotate(-1.2deg) scale(1.01); } .gb.open .wrap { transform: translateY(-120%) rotate(-14deg); opacity: 0; pointer-events: none; }
+    .gb .in { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 22px 16px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); visibility: hidden; } .gb.open .in { visibility: visible; }
+    .gb .ic { font-size: 3.2rem; line-height: 1.1; } .gb h2 { margin: 0; font-size: 1.25rem; } .gb p { margin: 0; color: var(--muted); font-size: .93rem; } .gb .own { background: #ffe9a8; color: #4a3000; border-radius: 12px; padding: .45rem .8rem; font-size: .87rem; margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="index.html"><img src="assets/img/logo-icon.png" alt=""><span>WORD<span class="ora">ORA</span></span></a>
+      <nav class="topbar-actions"><a class="btn btn-ghost btn-sm" href="portal.html">← Portal</a></nav>
+    </div>
+  </header>
+  <main class="container" style="max-width:980px;padding-top:14px;padding-bottom:40px">
+    <div id="rib"></div>
+    <div id="app"><div class="spinner"></div></div>
+  </main>
+  <script type="module">
+    import { sb, configured, getMyProfile, esc, toast, translateError, classLabel } from "./assets/js/app.js";
+    import { startGuard } from "./assets/js/guard.js";
+    import { GIFTS, giftOwners, confetti } from "./assets/js/gift.js";
+    let me; const app = document.getElementById("app");
+    const KEY = "wd_gift2027"; let opened = []; try { opened = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch {}
+    const COL = [["#d3263f", "#8d1230", "#ffd978"], ["#12925c", "#0a5a3a", "#fff"], ["#3a32b5", "#1d1663", "#f6c85c"]];
+    async function load() {
+      const w = await giftOwners().catch(() => []);
+      app.innerHTML = `<section class="gh"><div style="font-size:3rem">🎄🎁🎄</div><h1>Yeni iliniz mübarək, <b>${esc((me.full_name || "").split(" ")[0])}</b>!</h1><p>Siz ideya yazdınız, biz onları sayta çevirdik. Üç qalib ideya hamınıza Wordora-nın 2027 Yeni il hədiyyəsidir. Qutuları aç!</p></section>
+        <div class="boxes">${GIFTS.map((g, i) => `<div class="gb ${opened.includes(g.key) ? "open" : ""}" style="--a:${COL[i][0]};--b:${COL[i][1]};--r:${COL[i][2]}">
+          <button class="wrap" data-g="${g.key}" aria-label="${i + 1}-ci hədiyyəni aç"><span class="bow">🎀</span><span class="tap"><span>${i + 1}-ci hədiyyə · toxun</span></span></button>
+          <div class="in"><span class="ic">${g.icon}</span><h2>${g.title}</h2><p>${g.text}</p>${w[i] ? `<div class="own">🏆 İdeyanın sahibi:<br><b>${esc(w[i].name)}</b>, ${esc(classLabel(w[i].class))}</div>` : ""}<a class="btn btn-primary" href="${g.href}">İndi başla</a></div></div>`).join("")}</div>`;
+      app.querySelectorAll(".wrap").forEach((b) => b.onclick = () => { b.parentElement.classList.add("open"); confetti(); if (!opened.includes(b.dataset.g)) opened.push(b.dataset.g); try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch {} });
+    }
+    async function start() {
+      if (!configured) return;
+      me = await getMyProfile().catch(() => null);
+      if (!me) { location.href = "login.html"; return; }
+      if (me.status !== "approved" && me.role !== "admin") { location.href = "portal.html"; return; }
+      startGuard({ me, page: "hədiyyə", onBlocked: () => location.reload() });
+      
+      await load();
+    }
+    start();
+  </script>
+  <script src="assets/js/newyear.js?v=1" defer></script>
+</body>
+</html>

@@ -246,6 +246,8 @@
       if (!me) { location.href = "login.html"; return; }
       if (me.status !== "approved" && me.role !== "admin") { location.href = "portal.html"; return; }
       startGuard({ me, page: "sual bankı", onBlocked: () => location.reload() });
+      const t = new URLSearchParams(location.search).get("t");   // Wordora xəritəsindən gələn mövzu
+      if (t) { subj = "en"; level = ""; history.replaceState(null, "", "bank.html"); await loadHome(); return startRun({ topic: t }, "new"); }
       loadHome();
     }
     start();

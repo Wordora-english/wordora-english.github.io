@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Film ilə shadowing — Wordora</title>
+  <meta name="theme-color" content="#0e1f3d">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("wd_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <style>
+    .s-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 10px; } .s-top h1 { margin: 0; font-size: 1.6rem; } .fire { font: 800 1.35rem var(--display); white-space: nowrap; }
+    .lv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; } .lv button { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 12px; padding: .5rem; font: 700 1rem var(--display); cursor: pointer; } .lv button small { display: block; font: 500 .72rem var(--font); color: var(--muted); } .lv .on { background: var(--indigo); color: #fff; border-color: var(--indigo); } .lv .on small { color: #ddd8ff; }
+    .vid { position: relative; aspect-ratio: 16/9; background: #000; border-radius: 18px; overflow: hidden; } .vid iframe, .vid #yt { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .ctl { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; } .ctl .btn { flex: 1 1 auto; } .ctl .on { background: var(--gold); color: #3b2500; border-color: var(--gold); }
+    .pb { height: 8px; background: var(--soft); border-radius: 8px; overflow: hidden; margin-top: 10px; } .pb i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7b4fe0, #f5b400); }
+    .steps { margin: 0; padding-left: 1.3em; } .steps li { margin: .35em 0; } .rec { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .rec audio { flex: 1; min-width: 220px; height: 40px; }
+    .dz a, .dz button { display: flex; width: 100%; gap: 10px; align-items: center; padding: 10px 4px; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .stk { display: grid; gap: 14px; margin-top: 14px; } .stk h3 { margin: 0 0 8px; } .adm input, .adm select { margin: 3px 0; }
+    .rk { width: 100%; border-collapse: collapse; font-size: .92rem; } .rk td { padding: 8px 6px; border-top: 1px solid var(--line); } .rk tr:first-child td { border-top: 0; }
+    .rk td:first-child { width: 34px; font-weight: 700; } .rk td:last-child { text-align: right; font-weight: 700; white-space: nowrap; } .rk tr.me td { background: var(--soft); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="index.html"><img src="assets/img/logo-icon.png" alt=""><span>WORD<span class="ora">ORA</span></span></a>
+      <nav class="topbar-actions"><a class="btn btn-ghost btn-sm" href="portal.html">← Portal</a></nav>
+    </div>
+  </header>
+  <main class="container" style="max-width:820px;padding-top:14px;padding-bottom:40px">
+    <div id="rib"></div>
+    <div id="app"><div class="spinner"></div></div>
+  </main>
+  <script type="module">
+    import { sb, configured, getMyProfile, esc, toast, translateError, classLabel } from "./assets/js/app.js";
+    import { startGuard } from "./assets/js/guard.js";
+    import { giftRibbon, confetti } from "./assets/js/gift.js";
+    let me, D, day, clip, P = null, reps = 0, loop = false, a = 0, tick = 0, rec = null, slow = 1, ended = false; const app = document.getElementById("app"), $ = (i) => document.getElementById(i);
+    const LV = { A1: "başlanğıc", A2: "sadə", B1: "orta", B2: "çətin" };
+    const ytReady = new Promise((ok) => { window.onYouTubeIframeAPIReady = ok; const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.append(s); });
+    const dn = (d) => { const x = new Date(d + "T12:00:00"); return x.getDate() + " " + ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"][x.getMonth()]; };
+    async function load(lv) {
+      if (!lv) try { lv = localStorage.getItem("wd_shadow_lv"); } catch {}
+      const { data, error } = await sb.rpc("shadow_today", { p_level: lv || null });
+      if (error) { app.innerHTML = `<div class="card empty">${esc(translateError(error))}</div>`; return; }
+      D = data; pick(D.days[0]);
+    }
+    function pick(x) { day = x; clip = x.clip; reps = 0; loop = false; slow = 1; draw(); player(); }
+    function draw() {
+      const today = day.day === D.day;
+      app.innerHTML = `<div class="s-top"><h1>🎬 Film ilə shadowing</h1><div class="fire" title="Ardıcıl gün">🔥 ${D.streak} gün</div></div>
+        <div class="lv">${Object.entries(LV).map(([k, v]) => `<button data-l="${k}" class="${k === D.level ? "on" : ""}">${k}<small>${v}</small></button>`).join("")}</div>
+        <section class="card"><p class="muted small" style="margin:0">${today ? "Bu günün kəsiti" : dn(day.day)} · ${clip.t1 - clip.t0} saniyə · ${esc(clip.source)}</p><h2 lang="en" style="margin:.1rem 0 .7rem">${esc(clip.title)} ${day.done ? "✅" : ""}</h2>
+          <div class="vid"><div id="yt"></div></div><div class="pb"><i id="pb"></i></div>
+          <div class="ctl"><button class="btn btn-primary" id="play">▶ Əvvəldən</button><button class="btn btn-ghost" id="back">⏪ 5 san</button><button class="btn btn-ghost" id="slow">🐢 Yavaş</button><button class="btn btn-ghost" id="loop">🔁 Bu cümləni təkrarla</button></div>
+          <div class="rec"><button class="btn btn-ghost" id="rec">🎙️ Səsimi yaz</button><span id="au" class="muted small">Səsin yalnız sənin telefonunda qalır, heç yerə göndərilmir.</span></div>
+          ${today ? `<button class="btn btn-primary" id="done" style="width:100%;margin-top:14px" ${day.done ? "disabled" : ""}>${day.done ? "Bu gün tamamlandı ✅" : "Tamamladım"}</button><p class="muted small" id="hint" style="margin:.5rem 0 0;text-align:center">${day.done ? "Sabah yeni kəsit gələcək." : "Kəsiti ən azı 2 dəfə axıra qədər işlət."}</p>` : ""}</section>
+        <div class="stk"><section class="card"><h3>Shadowing necə edilir?</h3><ol class="steps"><li><b>Dinlə.</b> Bir dəfə sadəcə bax və altyazını oxu.</li><li><b>Təkrarla.</b> 🐢 Yavaş rejimdə aktyorla eyni anda, kölgəsi kimi ucadan de.</li><li><b>Əzbərlə.</b> Çətin cümlədə 🔁 bas, son 6 saniyə dövr edəcək.</li><li><b>Müqayisə et.</b> Səsini yaz, orijinalla tutuşdur.</li></ol><p class="muted small" style="margin:.6rem 0 0">Altyazı görünmürsə, videonun üstündəki CC düyməsini bas.</p></section>
+        ${D.days.length > 1 ? `<section class="card dz"><h3>Əvvəlki kəsitlər</h3>${D.days.map((x, i) => x.day === day.day ? "" : `<button data-d="${i}"><span>${x.done ? "✅" : "🎞️"}</span><span style="flex:1" lang="en">${esc(x.clip.title)}</span><span class="muted small">${dn(x.day)}</span></button>`).join("")}</section>` : ""}
+        <section class="card"><h3>🏆 Bu ayın ən çalışqanları</h3>${D.top.length ? `<table class="rk">${D.top.map((t, i) => `<tr class="${t.me ? "me" : ""}"><td>${["🥇", "🥈", "🥉"][i] || i + 1}</td><td>${esc(t.name)} <span class="muted small">${esc(classLabel(t.class))}</span></td><td>${t.n} kəsit</td></tr>`).join("")}</table>` : '<p class="muted">Hələ heç kim tamamlamayıb. Birinci sən ol!</p>'}</section>
+        ${D.admin ? '<section class="card adm"><h3>⚙️ Kəsitlər (yalnız admin)</h3><div id="adm"><button class="btn btn-ghost" id="adm-open">Siyahını aç və yenisini əlavə et</button></div></section>' : ""}</div>`;
+      app.querySelectorAll("[data-l]").forEach((b) => b.onclick = () => { try { localStorage.setItem("wd_shadow_lv", b.dataset.l); } catch {} load(b.dataset.l); });
+      app.querySelectorAll("[data-d]").forEach((b) => b.onclick = () => { pick(D.days[b.dataset.d]); scrollTo({ top: 0, behavior: "smooth" }); });
+      $("play").onclick = () => { if (!P?.seekTo) return; stopLoop(); ended = false; P.seekTo(clip.t0, true); P.playVideo(); };
+      $("back").onclick = () => { if (!P?.seekTo) return; ended = false; P.seekTo(Math.max(clip.t0, P.getCurrentTime() - 5), true); P.playVideo(); };
+      $("slow").onclick = (e) => { slow = slow === 1 ? .75 : 1; P?.setPlaybackRate?.(slow); e.target.classList.toggle("on", slow < 1); };
+      $("loop").onclick = () => { if (loop) return stopLoop(); if (!P?.getCurrentTime) return; loop = true; a = Math.max(clip.t0, P.getCurrentTime() - 6); $("loop").classList.add("on"); $("loop").textContent = "⏹ Dövrü dayandır"; P.seekTo(a, true); P.playVideo(); };
+      $("rec").onclick = record; if ($("done")) $("done").onclick = finish; if ($("adm-open")) $("adm-open").onclick = () => admin("list");
+    }
+    function stopLoop() { loop = false; const b = $("loop"); if (b) { b.classList.remove("on"); b.textContent = "🔁 Bu cümləni təkrarla"; } }
+    async function player() {
+      await ytReady; clearInterval(tick); try { P?.destroy?.(); } catch {} ended = false; let seen = 0, last = 0;
+      P = new YT.Player("yt", { videoId: clip.yt, host: "https://www.youtube-nocookie.com", playerVars: { start: clip.t0, end: clip.t1, cc_load_policy: 1, cc_lang_pref: "en", hl: "en", rel: 0, playsinline: 1, modestbranding: 1, iv_load_policy: 3 },
+        events: { onReady: () => { last = clip.t0; }, onError: () => { const v = app.querySelector(".vid"); if (v) v.innerHTML = '<p style="color:#fff;padding:20px;text-align:center">Bu video hazırda açılmır. Başqa səviyyəni və ya əvvəlki kəsiti seç.</p>'; } } });
+      const len = clip.t1 - clip.t0;
+      tick = setInterval(() => {
+        if (!P?.getCurrentTime || !$("pb")) return; const t = P.getCurrentTime(), playing = P.getPlayerState?.() === 1;
+        $("pb").style.width = Math.max(0, Math.min(100, (t - clip.t0) / len * 100)) + "%";
+        if (playing && t > last && t - last < 2) seen += t - last; last = t;
+        if (loop && t >= a + 6) { P.seekTo(a, true); return; }
+        if (t >= clip.t1 - .4 && !ended) { ended = true; if (playing) P.pauseVideo(); if (seen >= len * .8) { reps++; seen = 0; const h = $("hint"); if (h && !day.done) h.textContent = reps >= 2 ? "Əla! İndi “Tamamladım” düyməsini basa bilərsən." : "1 dəfə tamam. Bir dəfə də işlət."; } }
+        if (t < clip.t1 - 1.5) ended = false;
+      }, 250);
+    }
+    async function record() {
+      if (rec) { rec.stop(); return; }
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return toast("Bu brauzer səs yazmağı dəstəkləmir", "err");
+      let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return toast("Mikrofona icazə ver", "err"); }
+      const ch = []; rec = new MediaRecorder(st); $("rec").textContent = "⏹ Dayandır"; $("rec").classList.add("btn-primary");
+      rec.ondataavailable = (e) => ch.push(e.data); const r = rec, to = setTimeout(() => r.state !== "inactive" && r.stop(), 90000);
+      rec.onstop = () => { clearTimeout(to); st.getTracks().forEach((t) => t.stop()); rec = null; if (!$("rec")) return; $("rec").textContent = "🎙️ Yenidən yaz"; $("rec").classList.remove("btn-primary"); const au = document.createElement("audio"); au.controls = true; au.src = URL.createObjectURL(new Blob(ch, { type: r.mimeType })); $("au").replaceChildren(au); $("au").style.flex = "1"; };
+      rec.start();
+    }
+    async function finish() {
+      if (reps < 2) return toast("Əvvəlcə kəsiti 2 dəfə axıra qədər işlət", "err");
+      const { error } = await sb.rpc("shadow_finish", { p_level: D.level, p_reps: reps });
+      if (error) return toast(translateError(error), "err"); confetti(); toast("Afərin! Bu günün kəsiti tamamlandı 🎉", "ok"); clearInterval(tick); load(D.level);
+    }
+    async function admin(act, x = {}) {
+      const { data, error } = await sb.rpc("admin_shadow", { p_act: act, ...x }); if (error) return toast(translateError(error), "err");
+      $("adm").innerHTML = `<form id="af"><input class="input" id="a-t" placeholder="Ad: Film · səhnə" maxlength="120" required><input class="input" id="a-u" placeholder="YouTube linki" required><div style="display:flex;gap:6px"><select class="input" id="a-l">${Object.keys(LV).map((k) => `<option>${k}</option>`).join("")}</select><input class="input" id="a-0" type="number" min="0" placeholder="Başlanğıc (san)" required><input class="input" id="a-1" type="number" min="5" placeholder="Son (san)" required></div><button class="btn btn-primary" style="margin:6px 0 12px">Əlavə et</button></form>
+        <div style="max-height:360px;overflow:auto">${data.map((c) => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);opacity:${c.active ? 1 : .5}"><select data-lv="${c.id}">${Object.keys(LV).map((k) => `<option ${k === c.level ? "selected" : ""}>${k}</option>`).join("")}</select><a style="flex:1" target="_blank" rel="noopener" href="https://youtu.be/${c.yt}?t=${c.t0}">${esc(c.title)}</a><button class="btn btn-ghost btn-sm" data-tg="${c.id}">${c.active ? "Gizlət" : "Göstər"}</button></div>`).join("")}</div>`;
+      $("af").onsubmit = (e) => { e.preventDefault(); const m = $("a-u").value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); if (!m) return toast("YouTube linki düzgün deyil", "err"); admin("add", { p_level: $("a-l").value, p_title: $("a-t").value, p_yt: m[1], p_t0: +$("a-0").value, p_t1: +$("a-1").value }); };
+      $("adm").querySelectorAll("[data-tg]").forEach((b) => b.onclick = () => admin("toggle", { p_id: +b.dataset.tg })); $("adm").querySelectorAll("[data-lv]").forEach((s) => s.onchange = () => admin("level", { p_id: +s.dataset.lv, p_level: s.value }));
+    }
+    async function start() {
+      if (!configured) return;
+      me = await getMyProfile().catch(() => null);
+      if (!me) { location.href = "login.html"; return; }
+      if (me.status !== "approved" && me.role !== "admin") { location.href = "portal.html"; return; }
+      startGuard({ me, page: "shadowing", onBlocked: () => location.reload() });
+      giftRibbon(document.getElementById("rib"), 1);
+      await load();
+    }
+    start();
+  </script>
+  <script src="assets/js/newyear.js?v=1" defer></script>
+</body>
+</html>

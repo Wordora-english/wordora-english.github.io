@@ -111,6 +111,7 @@ Supabase → **SQL Editor** → **New query** → aşağıdakı faylları **ard�
 46. `supabase/50-kart-wordora.sql` — Cavab kartı Wordora-nın öz sistemi: adminlər ortaq hesabda, şagirdlər Wordora şagirdləri (daimi iş nömrəsi, sinif siyahıları), şagird nəticəsini portalda görür
 47. `supabase/51-ideas-winners.sql` — 💡 İdeya müsabiqəsi: 3 qalibə qədər (hər birinə 2 AZN kontur)
 48. `supabase/52-ai.sql` — 🤖 Wordora AI: gündəlik limit (şagird 25, admin 300), sınaq zamanı AI bağlıdır. AI özü Cloudflare Pages "wordora-ai" layihəsindədir (`cloudflare/wordora-ai/_worker.js`, pulsuz Workers AI)
+49. `supabase/53-gifts.sql` — 🎁 Yeni il hədiyyələri: Wordora xəritəsi, film ilə shadowing, aylıq olimpiada (növbəti ay üçün `olymps` və `olymp_tasks` cədvəllərinə yeni sətirlər lazımdır)
 
 Hər dəfə: GitHub-da faylı aç → **Copy raw file** → Supabase-ə yapışdır → **Run** → "Success".
 

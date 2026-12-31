@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wordora Olimpiadası — Wordora</title>
+  <meta name="theme-color" content="#0e1f3d">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("wd_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <style>
+    .o-hero { border-radius: 24px; padding: 26px 20px; color: #fff; background: radial-gradient(110% 120% at 80% 0%, #a3472b 0%, #4a1d4f 48%, #17113f 100%); margin-bottom: 14px; } .o-hero h1 { color: #fff; margin: 0 0 .2rem; font-size: clamp(1.5rem, 6vw, 2.2rem); } .o-hero h2 { color: #f6c85c; margin: 0 0 .5rem; font-size: 1.15rem; } .o-hero p { margin: 0; opacity: .93; max-width: 620px; }
+    .st { margin-bottom: 14px; } .st .h { display: flex; justify-content: space-between; gap: 10px; align-items: start; } .st h2 { margin: 0; font-size: 1.2rem; } .pill { border-radius: 99px; padding: .25rem .7rem; font-size: .8rem; font-weight: 600; background: var(--soft); white-space: nowrap; } .pill.op { background: var(--ok-bg); color: var(--ok); }
+    .st .btn-primary { margin-top: 12px; } .lg { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; } .lg h4 { margin: 0 0 4px; }
+    .t-bar { position: sticky; top: 60px; z-index: 5; display: flex; justify-content: space-between; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px 14px; margin-bottom: 12px; font-weight: 700; } .t-bar .lo { color: var(--bad); }
+    .tk { margin-bottom: 12px; } .tk .k { font-size: .82rem; color: var(--muted); font-weight: 600; } .tk h3 { margin: .15rem 0 .6rem; font-size: 1.05rem; } .code { font: 700 1.2rem/1.5 ui-monospace, Menlo, Consolas, monospace; background: var(--soft); border-radius: 12px; padding: 12px; text-align: center; margin-bottom: 8px; } .txt { background: var(--soft); border-radius: 12px; padding: 12px; margin: 0 0 8px; line-height: 1.55; }
+    .op { display: grid; gap: 7px; } .op button, .wd button { border: 1.5px solid var(--line); background: var(--card); color: var(--text); border-radius: 12px; padding: .65rem .8rem; font: 500 1rem var(--font); text-align: left; cursor: pointer; } .op button.on { border-color: var(--indigo); background: var(--indigo); color: #fff; }
+    .op.er { display: flex; flex-wrap: wrap; } .wd { display: flex; flex-wrap: wrap; gap: 7px; min-height: 46px; } .ln { border-bottom: 2px dashed var(--line); padding-bottom: 8px; margin-bottom: 10px; } .ln button { background: var(--soft); } .rv { border-top: 1px solid var(--line); padding: 8px 0; font-size: .92rem; }
+    .rk { width: 100%; border-collapse: collapse; font-size: .92rem; } .rk td { padding: 8px 6px; border-top: 1px solid var(--line); } .rk tr:first-child td { border-top: 0; }
+    .rk td:first-child { width: 34px; font-weight: 700; } .rk td:last-child { text-align: right; font-weight: 700; white-space: nowrap; } .rk tr.me td { background: var(--soft); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="index.html"><img src="assets/img/logo-icon.png" alt=""><span>WORD<span class="ora">ORA</span></span></a>
+      <nav class="topbar-actions"><a class="btn btn-ghost btn-sm" href="portal.html">← Portal</a></nav>
+    </div>
+  </header>
+  <main class="container" style="max-width:820px;padding-top:14px;padding-bottom:40px">
+    <div id="rib"></div>
+    <div id="app"><div class="spinner"></div></div>
+  </main>
+  <script type="module">
+    import { sb, configured, getMyProfile, esc, toast, translateError, classLabel } from "./assets/js/app.js";
+    import { startGuard } from "./assets/js/guard.js";
+    import { giftRibbon, confetti } from "./assets/js/gift.js";
+    let me, D, T = null, timer = 0; const app = document.getElementById("app"), $ = (i) => document.getElementById(i);
+    const NM = ["", "1-ci mərhələ: Seçim", "2-ci mərhələ: Yarımfinal", "3-cü mərhələ: Final"], MN = ["", 15, 12, 10], LG = { J: "Kiçik liqa (5–8-ci sinif)", S: "Böyük liqa (9–11-ci sinif, magistratura)" };
+    const fd = (x) => { const d = new Date(new Date(x).getTime() + 144e5), h = d.toISOString().slice(11, 16); return `${d.getUTCDate()} ${["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"][d.getUTCMonth()]}, ${h}`; }, mm = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+    const KN = { type: "Şifrə", mc: "Məntiq və ipucu", error: "Səhvi tap", order: "Cümlə qur", listen: "Dinləmə", listentype: "Dinləmə" };
+    async function load() {
+      const { data, error } = await sb.rpc("olymp_info"); if (error) { app.innerHTML = `<div class="card empty">${esc(translateError(error))}</div>`; return; }
+      D = data; if (D.none) { app.innerHTML = '<div class="card empty">Bu ayın olimpiadası tezliklə elan olunacaq.</div>'; return; } home();
+    }
+    function table(rows, s) {
+      if (!rows?.length) return ""; const cut = s === 1 ? D.semi_n : s === 2 ? 2 : 1;
+      return `<div class="lg">${["J", "S"].filter((l) => rows.some((r) => r.league === l)).map((l) => `<div><h4>${LG[l]}</h4><table class="rk">${rows.filter((r) => r.league === l).map((r) => `<tr class="${r.me ? "me" : ""}"><td>${s === 3 && r.rk === 1 ? "🏆" : r.rk <= cut ? "✅" : r.rk}</td><td>${esc(r.name)} <span class="muted small">${esc(classLabel(r.class))}${r.away ? ` · ⚠️ ${r.away} dəfə çıxıb` : ""}</span></td><td>${r.score} xal<br><span class="muted small">${mm(r.secs)}</span></td></tr>`).join("")}</table></div>`).join("")}</div>`;
+    }
+    const shown = (t, v) => v == null || v === "" ? "—" : t.q.o ? t.q.o[v] ?? "—" : v;
+    function home() {
+      app.innerHTML = `<section class="o-hero"><h1>🏅 Wordora Olimpiadası</h1><h2 lang="en">${esc(D.title)}</h2><p>${esc(D.story)}</p></section>
+        ${D.stages.map((x) => { const r = x.run, st = r?.finished ? "Bitirmisən" : x.open ? "Açıqdır" : x.over ? "Bitib" : "Gözləyir";
+          const msg = r?.finished ? `<p style="margin:.7rem 0 0"><b>Nəticən: ${r.score} / ${x.tasks * 10} xal</b>, vaxt ${mm(r.secs)}</p>` : x.open && x.can ? `<button class="btn btn-primary" data-go="${x.s}">${r ? "Davam et" : "Başla"}</button>` : x.open && x.s > 1 && !D.admin ? '<p class="muted" style="margin:.7rem 0 0">Bu mərhələdə keçid qazanan şagirdlər yarışır.</p>' : "";
+          return `<section class="card st"><div class="h"><div><h2>${NM[x.s]}</h2><p class="muted small" style="margin:.2rem 0 0">${fd(x.from)} – ${fd(x.to)}<br>${x.tasks} tapşırıq, ${MN[x.s]} dəqiqə. ${x.s === 1 ? `Hər liqadan ən yaxşı ${D.semi_n} şagird yarımfinala keçir.` : x.s === 2 ? "Hər liqadan ən yaxşı 2 şagird finala keçir." : "İki finalçı üz-üzə: qalibi xal, bərabərlikdə vaxt müəyyən edir."}</p></div><span class="pill ${x.open ? "op" : ""}">${st}</span></div>${msg}${table(x.rank, x.s)}
+            ${x.review ? `<details style="margin-top:10px"><summary>${D.admin ? "Tapşırıqlar və cavablar" : "Düzgün cavablara bax"}</summary>${x.review.map((t) => `<div class="rv">${D.admin ? "" : t.ok ? "✅" : "❌"} <b>${t.n}. ${KN[t.kind]}</b> ${esc(t.q.code || t.q.q || (t.kind === "error" ? t.q.o.join(" ") : t.q.say || ""))}<br>Düzgün: <b>${esc(shown(t, t.ans))}</b>${!D.admin && !t.ok ? ` · Sən: ${esc(shown(t, t.given))}` : ""}</div>`).join("")}</details>` : ""}</section>`; }).join("")}
+        <section class="card"><h2 style="margin:0 0 .4rem;font-size:1.15rem">Qaydalar</h2><p style="margin:0">Hər mərhələni yalnız bir dəfə yazmaq olar. Başlayandan sonra vaxt dayanmır. Hər düzgün cavab 10 xaldır. Xallar bərabərdirsə, tez bitirən öndədir. Dinləmə tapşırıqları üçün səsi aç. Olimpiada yazarkən Wordora AI bağlıdır.</p></section>
+        ${D.admin ? `<section class="card" style="margin-top:14px"><h2 style="margin:0 0 .5rem;font-size:1.15rem">⚙️ Tarixlər (yalnız admin)</h2><form id="dt">${D.stages.map((x) => `<p style="margin:.3rem 0">${NM[x.s]}<br><input type="datetime-local" class="input" style="width:auto" value="${loc(x.from)}"> – <input type="datetime-local" class="input" style="width:auto" value="${loc(x.to)}"></p>`).join("")}<button class="btn btn-ghost">Tarixləri saxla</button></form></section>` : ""}`;
+      app.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => begin(+b.dataset.go, b));
+      if ($("dt")) $("dt").onsubmit = async (e) => { e.preventDefault(); const d = [...$("dt").querySelectorAll("input")].map((i) => i.value + ":00+04:00"); const { error } = await sb.rpc("admin_olymp_dates", { p_id: D.id, d }); toast(error ? translateError(error) : "Saxlandı", error ? "err" : "ok"); if (!error) load(); };
+    }
+    const loc = (x) => new Date(new Date(x).getTime() + 144e5).toISOString().slice(0, 16);
+    async function begin(s, b) {
+      const run = D.stages[s - 1].run; if (!run && !confirm(`${MN[s]} dəqiqə vaxtın olacaq və yalnız bir dəfə yaza bilərsən. Başlayaq?`)) return;
+      b.disabled = true; const { data, error } = await sb.rpc("olymp_start", { p_stage: s }); if (error) { toast(translateError(error), "err"); return load(); }
+      T = { s, tasks: data.tasks, a: data.answers || {}, end: Date.now() + data.left * 1000, away: 0, plays: {}, dirty: false }; scrollTo(0, 0); play();
+      clearInterval(timer); let c = 0; timer = setInterval(() => { const l = (T.end - Date.now()) / 1000, e = $("tm"); if (e) { e.textContent = "⏱ " + mm(Math.max(0, l)); e.classList.toggle("lo", l < 60); } if (l <= 0) return send(true); if (++c % 6 === 0 && T.dirty) { T.dirty = false; sb.rpc("olymp_save", { p_stage: T.s, p_answers: T.a, p_away: T.away }); } }, 1000);
+    }
+    document.addEventListener("visibilitychange", () => { if (T && document.hidden) { T.away++; T.dirty = true; } });
+    addEventListener("beforeunload", (e) => { if (T) e.preventDefault(); });
+    const set = (n, v) => { T.a[n] = v; T.dirty = true; const c = $("cn"); if (c) c.textContent = T.tasks.filter((t) => (T.a[t.n] ?? "") !== "").length + "/" + T.tasks.length; };
+    function speak(t) {
+      if (!window.speechSynthesis) return toast("Bu brauzerdə səs işləmir", "err"); speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.q.say); u.lang = "en-GB"; u.rate = .88;
+      const v = speechSynthesis.getVoices().filter((x) => /^en[-_]/i.test(x.lang)); u.voice = v.find((x) => /GB/i.test(x.lang)) || v[0] || null; speechSynthesis.speak(u);
+    }
+    function body(t) {
+      const q = t.q, inp = () => `<input class="input" data-i="${t.n}" value="${esc(T.a[t.n] || "")}" placeholder="Cavabını yaz" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" lang="en">`, opts = (c = "") => `<div class="op ${c}">${q.o.map((o, i) => `<button type="button" data-o="${t.n}" data-v="${i}" class="${T.a[t.n] === String(i) ? "on" : ""}" lang="en">${esc(o)}</button>`).join("")}</div>`, snd = `<button type="button" class="btn btn-ghost" data-s="${t.n}" style="margin-bottom:9px">🔊 Dinlə</button>`;
+      if (t.kind === "type") return `<div class="code" lang="en">${esc(q.code)}</div><p class="muted" style="margin:0 0 8px">💡 <span lang="en">${esc(q.clue)}</span></p>${inp()}`;
+      if (t.kind === "mc") return `<p class="txt" lang="en">${esc(q.text)}</p><p lang="en"><b>${esc(q.q)}</b></p>${opts()}`;
+      if (t.kind === "error") return opts("er");
+      if (t.kind === "listen") return `${snd}<p lang="en"><b>${esc(q.q)}</b></p>${opts()}`;
+      if (t.kind === "listentype") return snd + inp();
+      return `<div data-w="${t.n}"></div>`;
+    }
+    function words(t) {
+      const el = app.querySelector(`[data-w="${t.n}"]`), P = T.plays[t.n] ||= []; 
+      el.innerHTML = `<div class="wd ln" lang="en">${P.map((i, k) => `<button type="button" data-r="${k}">${esc(t.q.w[i])}</button>`).join("") || `<span class="muted">${T.a[t.n] ? esc(T.a[t.n]) : "Sözlərə ardıcıl toxun"}</span>`}</div><div class="wd" lang="en">${t.q.w.map((w, i) => P.includes(i) ? "" : `<button type="button" data-p="${i}">${esc(w)}</button>`).join("")}</div>`;
+      const ch = () => { set(t.n, P.map((i) => t.q.w[i]).join(" ")); words(t); };
+      el.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => { P.push(+b.dataset.p); ch(); }); el.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => { P.splice(+b.dataset.r, 1); ch(); });
+    }
+    function play() {
+      document.getElementById("rib").hidden = true;
+      app.innerHTML = `<div class="t-bar"><span id="tm">⏱</span><span id="cn"></span></div>${T.tasks.map((t) => `<section class="card tk"><span class="k">${t.n}. ${KN[t.kind]}</span><h3>${esc(t.q.t)}</h3>${body(t)}</section>`).join("")}<button class="btn btn-primary" id="fin" style="width:100%">Bitir və göndər</button>`;
+      T.tasks.filter((t) => t.kind === "order").forEach(words); app.querySelectorAll("[data-i]").forEach((i) => i.oninput = () => set(i.dataset.i, i.value));
+      app.querySelectorAll("[data-o]").forEach((b) => b.onclick = () => { set(b.dataset.o, b.dataset.v); app.querySelectorAll(`[data-o="${b.dataset.o}"]`).forEach((x) => x.classList.toggle("on", x === b)); });
+      app.querySelectorAll("[data-s]").forEach((b) => b.onclick = () => speak(T.tasks.find((t) => t.n === +b.dataset.s))); $("fin").onclick = () => { const e = T.tasks.filter((t) => (T.a[t.n] ?? "") === "").length; if (confirm(e ? `${e} tapşırıq cavabsızdır. Yenə də göndərək?` : "Göndərək?")) send(false); };
+      if (T.tasks[0]) { const f = T.tasks[0].n; if (T.a[f] !== undefined) set(f, T.a[f]); else $("cn").textContent = "0/" + T.tasks.length; }
+    }
+    async function send(auto) {
+      if (!T || T.busy) return; T.busy = true; clearInterval(timer); if ($("fin")) $("fin").disabled = true; let r;
+      for (let i = 0; i < 4; i++) { r = await sb.rpc("olymp_save", { p_stage: T.s, p_answers: T.a, p_away: T.away, p_done: true }); if (!r.error) break; await new Promise((k) => setTimeout(k, 1500)); }
+      if (r.error) { T.busy = false; $("fin").disabled = false; return toast("Göndərilmədi. İnterneti yoxla və yenidən bas.", "err"); }
+      T = null; speechSynthesis?.cancel?.(); document.getElementById("rib").hidden = false; if (r.data.score > 0) confetti(); toast(auto ? "Vaxt bitdi, cavabların göndərildi" : `Göndərildi: ${r.data.score ?? 0} xal`, "ok"); scrollTo(0, 0); load();
+    }
+    async function start() {
+      if (!configured) return;
+      me = await getMyProfile().catch(() => null);
+      if (!me) { location.href = "login.html"; return; }
+      if (me.status !== "approved" && me.role !== "admin") { location.href = "portal.html"; return; }
+      startGuard({ me, page: "olimpiada", onBlocked: () => location.reload() });
+      giftRibbon(document.getElementById("rib"), 2);
+      await load();
+    }
+    start();
+  </script>
+</body>
+</html>
