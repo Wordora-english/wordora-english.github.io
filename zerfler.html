@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sirli zərflər — Wordora</title>
+  <meta name="theme-color" content="#0e1f3d">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("wd_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <style>
+    .zt { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 16px; } .zt button { position: relative; padding: .55rem .2rem; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: 600 .86rem var(--display); cursor: pointer; } .zt button.on { background: var(--indigo); border-color: var(--indigo); color: #fff; } .zt em { position: absolute; top: -7px; right: -3px; min-width: 20px; padding: 0 5px; border-radius: 99px; background: #d3263f; color: #fff; font: 700 .74rem/20px var(--font); }
+    .hd h1 { margin: 0; font-size: 1.7rem; } .hd p { margin: 0 0 12px; color: var(--muted); }
+    .envs { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 14px; }
+    .env { position: relative; aspect-ratio: 10 / 7.4; border: 0; padding: 0; border-radius: 10px; cursor: pointer; background: linear-gradient(150deg, var(--a), var(--b)); color: #fff; box-shadow: 0 6px 16px rgba(14, 31, 61, .2); overflow: hidden; text-align: left; font-family: var(--font); transition: transform .2s; }
+    .env:hover { transform: translateY(-4px) rotate(-1deg); } .env:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .env::before { content: ""; position: absolute; inset: 0 0 auto; height: 58%; background: rgba(255, 255, 255, .2); clip-path: polygon(0 0, 100% 0, 50% 100%); } .env::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 52%, rgba(0, 0, 0, .42)); }
+    .env .se { position: absolute; left: 50%; top: 24%; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 1.5rem; z-index: 1; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
+    .env .in { position: absolute; inset: auto 10px 7px; z-index: 1; font-size: .8rem; line-height: 1.25; } .env .in b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .env .me { position: absolute; z-index: 1; top: 8px; left: 8px; background: #ffcf57; color: #3b2500; border-radius: 99px; padding: 1px 8px; font: 700 .72rem var(--font); }
+    .stage { position: relative; overflow: hidden; border-radius: 22px; padding: 64px 12px; background: linear-gradient(150deg, var(--a), var(--b)); min-height: 480px; display: grid; align-items: center; } .stage .fl { position: absolute; font-size: 2rem; opacity: .4; animation: fl 7s ease-in-out infinite alternate; pointer-events: none; } @keyframes fl { to { transform: translateY(-26px) rotate(14deg); } }
+    .letter { position: relative; background: var(--card); border-radius: 16px; padding: 18px; max-width: 560px; width: 100%; margin: 0 auto; box-shadow: 0 16px 40px rgba(0, 0, 0, .3); animation: lt .55s cubic-bezier(.2, 1.3, .5, 1); } @keyframes lt { from { transform: translateY(90px) scale(.6) rotateX(50deg); opacity: 0; } }
+    .letter .q { font-size: 1.16rem; font-weight: 600; line-height: 1.5; margin: 10px 0 14px; overflow-wrap: anywhere; } .bo { display: grid; gap: 8px; } .bo button { text-align: left; border: 1.5px solid var(--line); background: var(--card); color: var(--text); border-radius: 13px; padding: .75rem .9rem; font: 500 1rem var(--font); cursor: pointer; overflow-wrap: anywhere; } .bo .g { background: var(--ok-bg); border-color: var(--ok); } .bo .b { background: var(--bad-bg); border-color: var(--bad); }
+    .res { margin-top: 12px; padding: 12px; background: var(--soft); border-radius: 12px; } .res b { font-family: var(--display); font-size: 1.1rem; } .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .lnk { background: none; border: 0; color: var(--muted); text-decoration: underline; font: 500 .84rem var(--font); cursor: pointer; padding: 4px; }
+    .ths { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; } .th { border: 3px solid transparent; border-radius: 14px; padding: 9px 4px; background: linear-gradient(150deg, var(--a), var(--b)); color: #fff; font: 600 .82rem var(--font); cursor: pointer; } .th span { display: block; font-size: 1.6rem; line-height: 1.2; } .th.on { border-color: var(--gold); }
+    .f label { display: block; font-weight: 600; margin: 14px 0 5px; } .f textarea, .f input { width: 100%; font: inherit; } .idea { background: var(--soft); border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: .94rem; }
+    .pp { display: grid; gap: 6px; margin-top: 6px; } .pp button { text-align: left; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 10px; padding: .55rem .8rem; font: inherit; cursor: pointer; }
+    .hp { border: 1px solid var(--line); border-left: 6px solid var(--a); border-radius: 14px; padding: 13px 14px; background: var(--card); margin-bottom: 12px; } .hp .t { font-weight: 600; margin: 5px 0 8px; overflow-wrap: anywhere; } .an { border-top: 1px solid var(--line); padding: 8px 0; font-size: .95rem; overflow-wrap: anywhere; } .an.best { background: var(--ok-bg); border-radius: 10px; padding: 8px 10px; border-top: 0; } .an small, .hp small { color: var(--muted); } .rp { display: flex; gap: 6px; margin-top: 8px; } .rp input { flex: 1; min-width: 0; }
+    .alb { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; } .st { text-align: center; padding: 10px 6px; font-size: .84rem; font-weight: 600; color: #fff; background: linear-gradient(150deg, var(--a), var(--b)); outline: 2px dashed var(--card); outline-offset: -5px; border-radius: 6px; } .st span { display: block; font-size: 2rem; line-height: 1.3; } .st.no { background: var(--soft); color: var(--muted); } .st.no span { filter: grayscale(1); opacity: .4; }
+    .rk { width: 100%; border-collapse: collapse; } .rk td { padding: 8px 6px; border-top: 1px solid var(--line); } .rk tr:first-child td { border-top: 0; } .rk td:last-child { text-align: right; font-weight: 700; } .rk .me td { background: var(--soft); }
+    .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin-top: 16px; } .duo h3, h3 { margin: 0 0 8px; }
+    .starz { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; margin-bottom: 14px; background: linear-gradient(100deg, #ffe9a8, #ffcf57); color: #3b2500; }
+    @media (prefers-reduced-motion: reduce) { .stage .fl, .letter { animation: none; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="index.html"><img src="assets/img/logo-icon.png" alt=""><span>WORD<span class="ora">ORA</span></span></a>
+      <nav class="topbar-actions"><a class="btn btn-ghost btn-sm" href="portal.html">← Portal</a></nav>
+    </div>
+  </header>
+  <main class="container" style="max-width:900px;padding-top:14px;padding-bottom:40px" id="app"><div class="spinner"></div></main>
+  <script type="module">
+    import { sb, configured, getMyProfile, esc, toast, translateError, classLabel } from "./assets/js/app.js";
+    import { startGuard } from "./assets/js/guard.js";
+    import { confetti } from "./assets/js/gift.js?v=2";
+    import { THEMES, idea } from "./assets/js/ask-themes.js";
+    const app = document.getElementById("app"), $ = (s) => app.querySelector(s), $$ = (s) => [...app.querySelectorAll(s)];
+    let me, D, tab = "box", busy = false, F = { theme: "space", kind: "quiz", to: null, toName: "" };
+    const sty = (t) => `--a:${THEMES[t].a};--b:${THEMES[t].b}`;
+    const short = (n) => { const a = (n || "").trim().split(/\s+/); return a[0] + (a[1] ? " " + a[1][0] + "." : ""); };
+    const ago = (t) => { const m = Math.max(0, Math.round((new Date(D.now) - new Date(t)) / 6e4)); return m < 1 ? "indicə" : m < 60 ? `${m} dəq əvvəl` : m < 1440 ? `${Math.floor(m / 60)} saat əvvəl` : `${Math.floor(m / 1440)} gün əvvəl`; };
+    const medal = (n) => n >= 15 ? "🥇" : n >= 5 ? "🥈" : n >= 1 ? "🥉" : "";
+    async function rpc(f, a) { const { data, error } = await sb.rpc(f, a); if (error) { toast(translateError(error), "err"); return { fail: true }; } return { data }; }
+    async function load(quiet) {
+      const { data, error } = await sb.rpc("ask_info");
+      if (error) { if (!quiet) app.innerHTML = `<div class="card empty">${esc(translateError(error))}<br><br><a class="btn btn-ghost" href="portal.html">← Portal</a></div>`; return false; }
+      D = data; return true;
+    }
+    function draw() {
+      busy = false; const dir = D.box.filter((q) => q.direct).length;
+      app.innerHTML = `<div class="hd"><h1>✉️ Sirli zərflər</h1><p>Dostlarına ingiliscə sual göndər, onların zərflərini aç və markaları topla.</p></div>
+        <nav class="zt">${[["box", "📬 Zərflər", dir], ["new", "✍️ Göndər"], ["help", "🦉 Kömək"], ["alb", "🏆 Albom"]].map(([k, n, c]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${n}${c ? `<em>${c}</em>` : ""}</button>`).join("")}</nav><div id="pg"></div>`;
+      $$("[data-tab]").forEach((b) => b.onclick = () => { tab = b.dataset.tab; draw(); }); ({ box, new: form, help, alb: album })[tab]();
+    }
+    const pg = (h) => { $("#pg").innerHTML = h; };
+
+    // ---------- 📬 Zərflər ----------
+    function box() {
+      pg(`${D.star ? `<div class="starz"><span style="font-size:2rem">${THEMES[D.star.theme].i}</span><div><b>Həftənin zərfi 🔥 ${D.star.fire}</b><br>${esc(D.star.name)}, ${esc(classLabel(D.star.class))}</div></div>` : ""}
+        ${D.box.length ? `<div class="envs">${D.student ? `<button class="env" data-o="?" style="--a:#26365a;--b:#7b4fe0"><span class="se">🎲</span><span class="in"><b>Təsadüfi zərf</b>Bəxtini sına</span></button>` : ""}${D.box.map((q) => `<button class="env" data-o="${q.id}" style="${sty(q.theme)}">${q.direct ? '<span class="me">Sənə</span>' : ""}<span class="se">${THEMES[q.theme].i}</span><span class="in"><b>${esc(short(q.name))}</b>${q.n ? `${q.n} nəfər açıb, ${q.good} tapıb` : "Hələ heç kim açmayıb"}${q.fire ? ` 🔥${q.fire}` : ""}</span></button>`).join("")}</div>`
+        : `<div class="card empty"><div style="font-size:2.6rem">📭</div><b>Açılmamış zərf yoxdur</b><p class="muted">Birinci sən göndər, dostların cavab tapsın!</p><button class="btn btn-primary" id="mk">✍️ Zərf göndər</button></div>`}
+        <p class="muted small" style="margin:16px 0 0">Düzgün cavab +2 xal və marka. Sualında çaşan hər dostun sənə +1 xal gətirir. Yazdıqlarını müəllim görə bilər.</p>`);
+      $("#mk")?.addEventListener("click", () => { tab = "new"; draw(); });
+      $$("[data-o]").forEach((b) => b.onclick = () => D.student ? open(b.dataset.o === "?" ? D.box[Math.floor(Math.random() * D.box.length)].id : +b.dataset.o) : toast("Zərfləri yalnız şagirdlər açır"));
+    }
+    async function open(id) {
+      if (busy) return; busy = true; const { data: q, fail } = await rpc("ask_open", { p_id: id }); if (fail) { busy = false; if (await load(true)) draw(); return; }
+      const T = THEMES[q.theme], ord = q.opts.map((_, i) => i);
+      app.innerHTML = `<div class="stage" style="${sty(q.theme)}">${Array.from({ length: 9 }, (_, i) => `<span class="fl" style="left:${(i * 37 + 5) % 92}%;top:${i % 2 ? 2 + (i * 5) % 6 : 88 + (i * 3) % 5}%;animation-delay:-${i * .8}s">${T.f[i % T.f.length]}</span>`).join("")}
+        <section class="letter"><div class="muted small">${T.i} ${T.n} · <b>${esc(q.name)}</b> ${q.direct ? "sənə göndərib" : "soruşur"}</div><p class="q" lang="en">${esc(q.text)}</p><div class="bo" lang="en">${ord.map((o, k) => `<button data-c="${o}"><b>${"ABCD"[k]})</b> ${esc(q.opts[o])}</button>`).join("")}</div><div id="rs"></div><div class="row" style="justify-content:space-between"><button class="lnk" id="bk">← Sonra açaram</button><button class="lnk" id="rep">⚠️ Şikayət et</button></div></section></div>`;
+      scrollTo(0, 0);
+      const back = async () => { await load(true); draw(); }; $("#bk").onclick = back; $("#rep").onclick = () => report(q.id, 0, back);
+      $$("[data-c]").forEach((b) => b.onclick = async () => {
+        const bs = $$("[data-c]"); bs.forEach((x) => x.disabled = true); const { data: r, fail } = await rpc("ask_answer", { p_id: q.id, p_choice: +b.dataset.c }); if (fail) { bs.forEach((x) => x.disabled = false); return; }
+        bs.forEach((x) => { if (+x.dataset.c === r.ans) x.className = "g"; else if (x === b) x.className = "b"; }); if (r.ok) confetti(70); $("#bk").textContent = "← Zərflər";
+        $("#rs").innerHTML = `<div class="res"><b>${r.ok ? `Tapdın! +2 xal ${T.i}` : "🪤 Tələyə düşdün!"}</b><div>${r.ok ? `“${T.n}” markan: ${r.stamps} ${medal(r.stamps)}${r.stamps < 5 ? ` · gümüşə ${5 - r.stamps} qalıb` : r.stamps < 15 ? ` · qızıla ${15 - r.stamps} qalıb` : ""}` : `${esc(short(q.name))} sənin sayəndə 1 xal aldı.`}</div>${r.expl ? `<div style="margin-top:6px">💡 ${esc(r.expl)}</div>` : ""}<div class="muted small" style="margin-top:6px">${r.n} nəfərdən ${r.good} nəfər tapıb</div></div>
+          <div class="row"><button class="btn btn-ghost btn-sm" id="fi">🔥 Əla sualdır</button><button class="btn btn-ghost btn-sm" id="rv">↩️ ${r.ok ? "Cavab zərfi göndər" : "Qisas zərfi göndər"}</button>${D.box.length > 1 ? '<button class="btn btn-primary btn-sm" id="nx">Növbəti zərf →</button>' : ""}</div>`;
+        $("#fi").onclick = async (e) => { e.target.disabled = true; const x = await rpc("ask_like", { p_id: q.id }); if (!x.fail) e.target.textContent = `🔥 ${x.data}`; };
+        $("#rv").onclick = async () => { await load(true); F = { theme: q.theme, kind: "quiz", to: q.from, toName: q.name }; tab = "new"; draw(); };
+        $("#nx")?.addEventListener("click", async () => { await load(true); busy = false; D.box.length ? open(D.box[0].id) : draw(); });
+      });
+    }
+    function report(id, aid, after) {
+      const m = document.createElement("div"); m.className = "wd-modal";
+      m.innerHTML = `<div class="wd-modal-box" role="dialog" aria-modal="true"><div class="wd-modal-ico">⚠️</div><h2>Nə problem var?</h2>${[["wrong", "Cavab səhvdir"], ["rude", "Təhqir və ya pis söz var"], ["other", "Başqa səbəb"]].map(([k, n]) => `<button class="btn btn-ghost btn-block" data-w="${k}" style="margin-top:8px">${n}</button>`).join("")}<button class="lnk" data-x style="margin-top:12px">Bağla</button></div>`;
+      document.body.append(m); m.querySelector("[data-x]").onclick = () => m.remove();
+      m.querySelectorAll("[data-w]").forEach((b) => b.onclick = async () => { m.remove(); const r = await rpc("ask_report", { p_id: id, p_aid: aid, p_why: b.dataset.w }); if (!r.fail) { toast("Müəllimə göndərildi, sağ ol", "ok"); after(); } });
+    }
+
+    // ---------- ✍️ Göndər ----------
+    function form() {
+      if (!D.student) return pg('<div class="card empty">Zərfləri yalnız şagirdlər göndərir.</div>');
+      const quiz = F.kind === "quiz";
+      pg(`<form class="card f" id="fm"><div class="row" style="margin:0"><button type="button" class="btn btn-sm ${quiz ? "btn-primary" : "btn-ghost"}" data-kd="quiz">✉️ Sual zərfi</button><button type="button" class="btn btn-sm ${quiz ? "btn-ghost" : "btn-primary"}" data-kd="help">🦉 Kömək istəyirəm</button><span class="muted small" style="margin-left:auto">Bu gün: ${Math.max(0, D.left)} zərf qalıb</span></div>
+        <label>1. Tema seç</label><div class="ths">${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="th ${F.theme === k ? "on" : ""}" data-th="${k}" style="${sty(k)}"><span>${t.i}</span>${t.n}</button>`).join("")}</div>
+        <label for="tx">2. ${quiz ? "Sualını ingiliscə yaz" : "Nəyi başa düşmürsən?"}</label><textarea id="tx" rows="3" maxlength="300" placeholder="${quiz ? "The astronaut ___ on the Moon last year." : "Məsələn: “since” ilə “for” arasında fərq nədir?"}">${esc(F.text || "")}</textarea>
+        ${quiz ? `<div class="idea" id="idb">💡 <span id="idt"></span> <button type="button" class="lnk" id="id">🎲 Başqa ideya</button></div>
+          <label for="gd">3. Düzgün cavab ✅</label><input id="gd" maxlength="80" autocomplete="off" value="${esc(F.good || "")}"><label>4. Tələ variantlar 🪤</label>${[0, 1, 2].map((i) => `<input data-bad maxlength="80" autocomplete="off" aria-label="Səhv variant ${i + 1}" placeholder="Səhv variant ${i + 1}${i === 2 ? " (istəsən)" : ""}" style="margin-bottom:6px" value="${esc(F.bad?.[i] || "")}">`).join("")}<span class="muted small">Variantların yeri özü qarışdırılır.</span>
+          <label for="ex">5. İzah (istəsən)</label><input id="ex" maxlength="300" autocomplete="off" placeholder="“last year” olduğu üçün Past Simple" value="${esc(F.expl || "")}">
+          <label for="who">6. Kimə?</label><div id="wh">${F.to ? `<div class="idea">🎯 Yalnız <b>${esc(F.toName)}</b> <button type="button" class="lnk" id="all">Hamıya göndər</button></div>` : `<div class="idea">🌍 Hamıya. Bir nəfərə göndərmək üçün adını yaz:</div><input id="who" autocomplete="off" placeholder="Dostunun adı…" style="margin-top:6px"><div class="pp" id="pp"></div>`}</div>` : '<p class="muted small" style="margin:.5rem 0 0">Dostların cavab yazacaq. Ən yaxşısını sən seçəcəksən, o isə 5 xal alacaq.</p>'}
+        <button class="btn btn-primary btn-block" style="margin-top:16px" id="sd">${quiz ? "Zərfi möhürlə və göndər 📮" : "Sualı paylaş 🦉"}</button></form>
+        ${D.mine.length ? `<h3 style="margin:22px 0 10px">Göndərdiklərim</h3>${D.mine.map((q) => `<div class="hp" style="${sty(q.theme)}"><small>${THEMES[q.theme].i} ${q.kind === "help" ? "Kömək" : q.to_name ? "🎯 " + esc(q.to_name) : "Hamıya"} · ${ago(q.at)}${q.status === "hid" ? " · ⏳ müəllim yoxlayır" : ""}</small><div class="t">${esc(q.text)}</div>${q.kind === "quiz" ? `<small>✅ ${esc(q.opts[q.ans])} · ${q.n} nəfər açıb, ${q.n - q.good} nəfər tələyə düşüb${q.fire ? ` · 🔥 ${q.fire}` : ""}</small>` : `<small>${q.n} cavab</small>`} <button class="lnk" data-del="${q.id}">Sil</button></div>`).join("")}` : ""}`);
+      const keep = () => { F.text = $("#tx").value; if (quiz) { F.good = $("#gd").value; F.bad = $$("[data-bad]").map((x) => x.value); F.expl = $("#ex").value; } }, again = () => { keep(); form(); };
+      $$("[data-kd]").forEach((b) => b.onclick = () => { keep(); F.kind = b.dataset.kd; form(); });
+      const newIdea = () => { if (quiz) $("#idt").textContent = idea(F.theme); };
+      $$("[data-th]").forEach((b) => b.onclick = () => { F.theme = b.dataset.th; $$("[data-th]").forEach((x) => x.classList.toggle("on", x === b)); newIdea(); }); newIdea();
+      if (quiz) {
+        $("#id").onclick = newIdea; $("#all")?.addEventListener("click", () => { F.to = null; again(); });
+        let t; $("#who")?.addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(async () => { const v = e.target.value.trim(); if (v.length < 2) { $("#pp").innerHTML = ""; return; } const { data } = await sb.rpc("ask_people", { p_q: v }); if (!$("#pp")) return; $("#pp").innerHTML = data?.length ? data.map((p) => `<button type="button" data-p="${p.id}">${esc(p.name)} <span class="muted small">${esc(classLabel(p.class))}</span></button>`).join("") : '<span class="muted small">Tapılmadı</span>'; $$("[data-p]").forEach((b, i) => b.onclick = () => { F.to = b.dataset.p; F.toName = data[i].name; again(); }); }, 300); });
+        $("#who")?.addEventListener("keydown", (e) => { if (e.key === "Enter") e.preventDefault(); });
+      }
+      $("#fm").onsubmit = async (e) => {
+        e.preventDefault(); keep(); const b = $("#sd"); b.disabled = true;
+        const r = await rpc("ask_new", quiz ? { p_kind: "quiz", p_theme: F.theme, p_text: F.text, p_good: F.good, p_bad: F.bad, p_expl: F.expl, p_to: F.to } : { p_kind: "help", p_theme: F.theme, p_text: F.text });
+        if (r.fail) { b.disabled = false; return; }
+        toast(quiz ? (F.to ? `📮 Zərf ${short(F.toName)} üçün yola düşdü!` : "📮 Zərfin hamıya getdi!") : "🦉 Sualın paylaşıldı", "ok"); if (quiz) confetti(60); if (!quiz) tab = "help";
+        F = { theme: F.theme, kind: F.kind, to: null, toName: "" }; await load(true); draw(); scrollTo(0, 0);
+      };
+      $$("[data-del]").forEach((b) => b.onclick = async () => { if (!b.dataset.s) { b.dataset.s = 1; b.textContent = "Əminsən? Yenə bas"; return; } if (!(await rpc("ask_delete", { p_id: +b.dataset.del })).fail) { keep(); await load(true); form(); } });
+    }
+
+    // ---------- 🦉 Kömək ----------
+    function help() {
+      pg(`${D.student ? '<button class="btn btn-primary" id="ak" style="margin-bottom:14px">🦉 Kömək istə</button>' : ""}${D.help.length ? D.help.map((q) => `<article class="hp" style="${sty(q.theme)}"><small>${THEMES[q.theme].i} <b>${q.mine ? "Sən" : esc(q.name)}</b>, ${esc(classLabel(q.class))} · ${ago(q.at)}</small><div class="t">${esc(q.text)}</div>
+        ${q.answers.map((a) => `<div class="an ${a.id === q.best_id ? "best" : ""}">${a.id === q.best_id ? "🦉 <b>Ən yaxşı cavab</b><br>" : ""}${esc(a.body)}<br><small>${a.mine ? "Sən" : esc(a.name)}</small>${D.student ? (q.mine && !q.best_id && !a.mine ? ` <button class="lnk" data-b="${a.id}">🦉 Ən yaxşısı budur</button>` : "") + (a.mine ? ` <button class="lnk" data-da="${q.id},${a.id}">Sil</button>` : ` <button class="lnk" data-ra="${q.id},${a.id}">⚠️</button>`) : ""}</div>`).join("")}
+        ${D.student ? `<form class="rp" data-r="${q.id}"><input maxlength="300" placeholder="Cavab yaz…" aria-label="Cavab" autocomplete="off"><button class="btn btn-primary btn-sm">Göndər</button></form>${q.mine ? "" : `<button class="lnk" data-ra="${q.id},0">⚠️ Şikayət et</button>`}` : ""}</article>`).join("") : '<div class="card empty"><div style="font-size:2.6rem">🦉</div><b>Hələ sual yoxdur</b><p class="muted">Bir qaydanı başa düşmürsən? Dostlarından soruş.</p></div>'}`);
+      const re = async () => { await load(true); draw(); };
+      $("#ak")?.addEventListener("click", () => { F.kind = "help"; tab = "new"; draw(); });
+      $$("[data-r]").forEach((f) => f.onsubmit = async (e) => { e.preventDefault(); const i = f.querySelector("input"), b = f.querySelector("button"); if (!i.value.trim()) return; b.disabled = true; if ((await rpc("ask_reply", { p_id: +f.dataset.r, p_body: i.value })).fail) { b.disabled = false; return; } re(); });
+      $$("[data-b]").forEach((b) => b.onclick = async () => { b.disabled = true; if (!(await rpc("ask_best", { p_aid: +b.dataset.b })).fail) { confetti(60); re(); } });
+      $$("[data-ra]").forEach((b) => b.onclick = () => { const [q, a] = b.dataset.ra.split(",").map(Number); report(q, a, re); });
+      $$("[data-da]").forEach((b) => b.onclick = async () => { const [q, a] = b.dataset.da.split(",").map(Number); if (!(await rpc("ask_delete", { p_id: q, p_aid: a })).fail) re(); });
+    }
+
+    // ---------- 🏆 Albom ----------
+    function album() {
+      const n = Object.keys(D.stamps).length;
+      pg(`<h3>Marka albomu · ${n}/12</h3><p class="muted small">Hər temadan zərf aç: 1 marka 🥉, 5 marka 🥈, 15 marka 🥇</p><div class="alb">${Object.entries(THEMES).map(([k, t]) => { const c = D.stamps[k] || 0; return `<div class="st ${c ? "" : "no"}" style="${sty(k)}"><span>${t.i}</span>${t.n}<br>${c ? `${c} ${medal(c)}` : "yoxdur"}</div>`; }).join("")}</div>
+        <div class="duo"><section class="card"><h3>🏆 Həftənin sual ustaları</h3>${D.top.length ? `<table class="rk">${D.top.map((t, i) => `<tr class="${t.id === D.me ? "me" : ""}"><td>${["🥇", "🥈", "🥉"][i] || i + 1}</td><td>${esc(t.name)} <span class="muted small">${esc(classLabel(t.class))}</span></td><td>${t.pts}</td></tr>`).join("")}</table>` : '<p class="muted">Bu həftə hələ xal yoxdur. Birinci sən ol!</p>'}${D.student ? `<p class="muted small" style="margin:10px 0 0">Bu həftə: ${D.week} xal · Cəmi: ${D.total} xal · 🦉 ${D.helped} kömək</p>` : ""}</section>
+        <section class="card"><h3>⚔️ Duellərim</h3>${D.duels.length ? `<table class="rk">${D.duels.map((d) => `<tr><td>${esc(short(d.name))} ilə</td><td>${d.me} : ${d.they} ${d.me > d.they ? "😎" : d.me < d.they ? "😤" : "🤝"}</td></tr>`).join("")}</table>` : '<p class="muted" style="margin:0">Bir dostuna şəxsi zərf göndər, hesab burada açılsın.</p>'}</section></div>`);
+    }
+    async function start() {
+      if (!configured) return; me = await getMyProfile().catch(() => null);
+      if (!me) { location.href = "login.html"; return; } if (me.status !== "approved") { location.href = "portal.html"; return; }
+      startGuard({ me, page: "sirli zərflər", onBlocked: () => location.reload() }); if (await load()) draw();
+      setInterval(async () => { if (!document.hidden && !busy && tab === "box" && D && !document.querySelector(".wd-modal")) { if (await load(true) && !busy && tab === "box") draw(); } }, 45000);
+    }
+    start();
+  </script>
+  <script src="assets/js/newyear.js?v=1" defer></script>
+</body>
+</html>

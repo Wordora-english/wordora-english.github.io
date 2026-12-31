@@ -7,6 +7,7 @@ export const SECTIONS = [
   { k: "s-gift", n: "🎁 Yeni il hədiyyələri", p: ["hediyye.html"] },
   { k: "s-map", n: "🗺️ Wordora xəritəsi", p: ["xerite.html"] },
   { k: "s-world", n: "🌍 Ümumi xəritə", p: ["dunya.html"] },
+  { k: "s-ask", n: "✉️ Sirli zərflər", p: ["zerfler.html"] },
   { k: "s-shadow", n: "🎬 Shadowing", p: ["shadowing.html"] },
   { k: "s-olymp", n: "🏅 Olimpiada", p: ["olimpiada.html"] },
   { k: "s-daily", n: "🔥 Gündəlik məşq", p: ["practice.html"] },
@@ -28,6 +29,7 @@ export const SECTIONS = [
   { k: "s-ann", n: "📢 Elanlar", s: ["#anns", "#anns + #ann-list"] },
 
   { k: "a-aiq", n: "💬 AI sualları", p: ["ai-admin.html"] },
+  { k: "a-ask", n: "✉️ Zərflərə nəzarət", p: ["zerf-admin.html"] },
   { k: "a-blocked", n: "Bloklanan / məzun", t: "blocked" },
   { k: "a-tests", n: "Sınaqlar", t: "tests", p: ["test-edit.html", "test-results.html"] },
   { k: "a-hw", n: "📝 Tapşırıqlar", t: "hw" },

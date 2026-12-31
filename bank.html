@@ -26,6 +26,7 @@
   <script type="module">
     import { sb, configured, getMyProfile, esc, toast, translateError, qHtml } from "./assets/js/app.js";
     import { startGuard } from "./assets/js/guard.js";
+    import { gameGuard } from "./assets/js/game-guard.js";
     import { subjectOf } from "./assets/js/config.js";
 
     const app = document.getElementById("app");
@@ -62,6 +63,7 @@
     }
 
     function home() {
+      siege?.stop(); siege = null;
       run = null;
       const sm = subjMeta(subj);
       const secs = [];
@@ -123,13 +125,27 @@
       });
     }
 
+    // Xəritədən gələn şəhər fəthi: döyüş vaxtı səhifədən çıxmaq olmaz
+    let siege = null;
+    function siegeStart(t) {
+      app.innerHTML = `<div class="pq-card" style="text-align:center"><div style="font-size:2.6rem">🏙️</div><h2 style="margin:.2rem 0">${esc(t)}</h2><p class="muted">Fəth vaxtı başqa proqrama və ya səhifəyə keçmək olmaz: fəth dayanır, açıq sual səhv sayılır. Səhv etdiyin sualı düzəltmək xəritəyə yalnız sabah sayılır.</p><button class="btn btn-primary" id="sg">Fəthə başla ⚔️</button> <a class="btn btn-ghost" href="xerite.html">← Xəritə</a></div>`;
+      document.getElementById("sg").onclick = () => { siege = gameGuard(siegeLost); startRun({ topic: t, label: t, siege: true }, "new"); };
+    }
+    async function siegeLost(why, sec) {
+      siege = null; const q = run?.qs[run.i], open = q && !run.answered; if (run) run.answered = true; run = null;
+      if (open) await sb.rpc("bank_check", { p_qid: q.id, p_choice: null });
+      app.innerHTML = `<div class="pq-card" style="text-align:center"><div style="font-size:2.6rem">🛡️</div><h2 style="margin:.2rem 0">Fəth dayandı</h2><p class="muted">Səhifədən ${sec} saniyə kənarda qaldın.${open ? " Açıq sual səhv sayıldı." : ""} Əvvəlki cavabların qalır.</p><a class="btn btn-primary" href="xerite.html">Xəritəyə qayıt</a></div>`;
+    }
+
     // ================= Həll =================
     async function startRun(scope, m) {
       app.innerHTML = '<div class="spinner"></div>';
       const { data, error } = await sb.rpc("bank_next", { p_subject: subj, p_section: scope.section || null, p_topic: scope.topic || null,
         p_level: level || null, p_mode: m, p_limit: 20 });
       if (error) { toast(translateError(error), "err"); return home(); }
+      if (scope.siege && !siege) return;   // yüklənərkən səhifədən çıxıb
       if (!data.length) {
+        siege?.stop(); siege = null;
         const msg = m === "new" ? "Bu seçimdə yeni sual qalmayıb 🎉 Hamısını həll etmisən!" : m === "wrong" ? "Burada səhvin yoxdur 👏" : "Bu seçimdə sual tapılmadı.";
         app.innerHTML = `<div class="pq-card" style="text-align:center"><div style="font-size:2.4rem">${m === "new" ? "🏆" : "✨"}</div><h2 style="margin:.3rem 0">${msg}</h2>
           <p class="muted">${m === "new" ? "Təkrar üçün <b>Hamısı</b> və ya <b>Səhvlərim</b> rejimini seç." : "Başqa mövzu və ya səviyyə seç."}</p>
@@ -204,6 +220,7 @@
     }
 
     function summary() {
+      siege?.stop(); siege = null;
       const tot = run.ok + run.bad;
       const p = pct(run.ok, tot);
       app.innerHTML = `
@@ -218,7 +235,7 @@
           </div>
         </div>`;
       const sc = run.scope;
-      document.getElementById("s-more").onclick = () => startRun(sc, run.mode);
+      document.getElementById("s-more").onclick = () => { if (sc.siege) siege = gameGuard(siegeLost); startRun(sc, run.mode); };
       document.getElementById("s-back").onclick = () => loadHome();
       document.getElementById("s-wrong")?.addEventListener("click", () => {
         const ids = new Set(run.wrongIds);
@@ -247,7 +264,7 @@
       if (me.status !== "approved" && me.role !== "admin") { location.href = "portal.html"; return; }
       startGuard({ me, page: "sual bankı", onBlocked: () => location.reload() });
       const t = new URLSearchParams(location.search).get("t");   // Wordora xəritəsindən gələn mövzu
-      if (t) { subj = "en"; level = ""; history.replaceState(null, "", "bank.html"); await loadHome(); return startRun({ topic: t }, "new"); }
+      if (t) { subj = "en"; level = ""; history.replaceState(null, "", "bank.html"); await loadHome(); return siegeStart(t); }
       loadHome();
     }
     start();

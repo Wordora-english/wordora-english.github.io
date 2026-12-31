@@ -27,6 +27,7 @@
     .ev { padding: 8px 0; border-top: 1px solid var(--line); font-size: .92rem; } .ev:first-of-type { border-top: 0; } .ev small { color: var(--muted); }
     .bt .top { display: flex; justify-content: space-between; font-weight: 700; } .dots { display: flex; gap: 5px; margin: 10px 0 14px; } .dots i { flex: 1; height: 8px; border-radius: 8px; background: var(--soft); } .dots .g { background: var(--ok); } .dots .b { background: var(--bad); }
     .bt .q { font-size: 1.12rem; font-weight: 600; line-height: 1.5; margin: 0 0 12px; } .bo { display: grid; gap: 8px; } .bo button { text-align: left; border: 1.5px solid var(--line); background: var(--card); color: var(--text); border-radius: 13px; padding: .75rem .9rem; font: 500 1rem var(--font); cursor: pointer; } .bo .g { background: var(--ok-bg); border-color: var(--ok); } .bo .b { background: var(--bad-bg); border-color: var(--bad); }
+    .tm { position: relative; height: 24px; border-radius: 99px; background: var(--soft); overflow: hidden; margin: 0 0 12px; } .tm i { position: absolute; inset: 0 auto 0 0; background: var(--violet-soft); opacity: .55; } .tm b { position: relative; display: block; text-align: center; font-size: .85rem; line-height: 24px; font-variant-numeric: tabular-nums; } .tm.hot i { background: var(--bad); }
     .ex { margin-top: 12px; padding: 12px; background: var(--soft); border-radius: 12px; font-size: .94rem; } .cap { text-align: center; padding: 14px; border-radius: 16px; background: linear-gradient(100deg, #ffe9a8, #ffcf57); color: #3b2500; font: 800 1.15rem var(--display); margin-top: 12px; }
     .rk { width: 100%; border-collapse: collapse; font-size: .92rem; } .rk td { padding: 8px 6px; border-top: 1px solid var(--line); } .rk tr:first-child td { border-top: 0; } .rk td:first-child { width: 48px; } .rk td:last-child { text-align: right; font-weight: 700; white-space: nowrap; } .rk tr.me td { background: var(--soft); }
   </style>
@@ -41,12 +42,14 @@
   <main class="container" style="max-width:940px;padding-top:14px;padding-bottom:40px">
     <div id="rib"></div>
     <div id="app"><div class="spinner"></div></div>
+    <div id="chl"></div>
   </main>
   <script type="module">
     import { sb, configured, qHtml, getMyProfile, esc, toast, translateError, classLabel } from "./assets/js/app.js";
     import { startGuard } from "./assets/js/guard.js";
     import { SHAPES, LANDS } from "./assets/js/map-shapes.js?v=2";
     import { giftRibbon, confetti } from "./assets/js/gift.js?v=2";
+    import { gameGuard } from "./assets/js/game-guard.js";
     const C = { noun: "Noun Land", pron: "Pronounia", adj: "Adjectiva", tense: "Tensetan", verb: "Verbia", syntax: "Syntaxia", prep: "Preposia", vocab: "Vocabia" };
     const AZ = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
     let me, D, sel = 0, B = null, poll = 0; const app = document.getElementById("app");
@@ -85,32 +88,66 @@
         <div class="duo"><section class="card"><h3>🏆 Ən güclü imperiyalar</h3>${D.top.length ? `<table class="rk">${D.top.map((t, i) => `<tr class="${t.id === D.me ? "me" : ""}"><td><span class="av" style="background:${col(t.id)};width:32px;height:32px;font-size:.85rem">${t.id === D.me ? "👑" : esc(ini(t.name))}</span></td><td>${i + 1}. ${esc(t.name)} <span class="muted small">${esc(classLabel(t.class))}</span></td><td>${t.n} ərazi</td></tr>`).join("")}</table>` : '<p class="muted">Xəritə hələ boşdur. İlk ərazini sən al!</p>'}</section>
         <section class="card"><h3>📜 Son döyüşlər</h3>${D.events.length ? D.events.slice(0, 10).map((e) => `<div class="ev"><b>${e.won ? "Sən" : esc(short(e.name))}</b> ${e.from_name ? `“${esc(e.land)}” ərazisini <b>${e.lost ? "səndən" : esc(short(e.from_name)) + " əlindən"}</b> aldı${e.won ? "n" : ""} ⚔️` : `“${esc(e.land)}” ərazisini fəth etdi${e.won ? "n" : ""} 🚩`} <small>${ago(e.at)}</small></div>`).join("") : '<p class="muted">Hələ döyüş olmayıb.</p>'}</section>
         ${D.classes.length ? `<section class="card"><h3>🏫 Siniflərin yarışı</h3><table class="rk">${D.classes.map((c, i) => `<tr><td>${["🥇", "🥈", "🥉"][i] || i + 1}</td><td>${esc(classLabel(c.class))}</td><td>${c.n} ərazi</td></tr>`).join("")}</table></section>` : ""}
-        <section class="card"><h3>Qaydalar</h3><p style="margin:0">Hər düzgün cavab 1 gücdür. Ərazi orada ən çox gücü olanındır, bərabərlikdə sahibində qalır. Eyni sual gündə bir dəfə sayılır. Hər ayın 1-də xəritə sıfırlanır və yeni mövsüm başlayır.</p></section></div>`;
+        <section class="card"><h3>Qaydalar</h3><p style="margin:0">Hər düzgün cavab 1 gücdür. Ərazi orada ən çox gücü olanındır, bərabərlikdə sahibində qalır. Eyni sual gündə bir dəfə sayılır. Hər suala 45 saniyə var, döyüş vaxtı səhifədən çıxsan, döyüş ləğv olunur. Hər ayın 1-də xəritə sıfırlanır və yeni mövsüm başlayır.</p></section></div>`;
       app.querySelectorAll("[data-l]").forEach((g) => { const go = () => { sel = +g.dataset.l; draw(); document.getElementById("lp").scrollIntoView({ behavior: "smooth", block: "nearest" }); }; g.onclick = go; g.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
       const b = document.getElementById("go"); if (b) b.onclick = battle;
     }
     async function battle(e) {
-      e.target.disabled = true; const { data, error } = await sb.rpc("world_battle", { p_city: sel });
-      if (error || !data.length) { e.target.disabled = false; return toast(error ? translateError(error) : "Bu ərazinin suallarını bu gün bitirmisən. Sabah davam et, ya da başqa əraziyə hücum et!", "err"); }
-      B = { qs: data.map((q) => ({ ...q, ord: q.opts.map((_, i) => i).sort(() => Math.random() - .5) })), i: 0, r: [], won: false, need: null, power: L().mine }; ask(); scrollTo(0, 0);
+      e.target.disabled = true;
+      if (!localStorage.getItem("wd_battle_rules") && !(await rules())) { e.target.disabled = false; return; }
+      let early = null; const g = gameGuard((why, sec) => (B ? cheat(why, sec) : (early = [why, sec])));   // tam ekran yalnız toxunuşdan dərhal sonra açılır
+      const { data, error } = await sb.rpc("world_battle", { p_city: sel });
+      if (error || !data.n) { g.stop(); e.target.disabled = false; return toast(error ? translateError(error) : "Bu ərazinin suallarını bu gün bitirmisən. Sabah davam et, ya da başqa əraziyə hücum et!", "err"); }
+      B = { g, run: data.run, n: data.n, sec: data.sec, i: 0, r: [], good: 0, base: L().mine }; scrollTo(0, 0); if (early) return cheat(...early); ask();
     }
-    function ask() {
-      const q = B.qs[B.i], l = L(); if (!q) return end();
-      app.innerHTML = `<section class="card bt"><div class="top"><span>⚔️ <span lang="en">${esc(l.name)}</span></span><span>Gücün: ${B.power}</span></div><div class="dots">${B.qs.map((_, i) => `<i class="${B.r[i] === true ? "g" : B.r[i] === false ? "b" : ""}"></i>`).join("")}</div>
-        <p class="q" lang="en">${qHtml(q.text)}</p><div class="bo" lang="en">${q.ord.map((o, k) => `<button data-o="${o}"><b>${"ABCDE"[k]})</b> ${esc(q.opts[o])}</button>`).join("")}</div><div id="fx"></div><button class="btn btn-ghost btn-sm" id="quit" style="margin-top:14px">Döyüşdən çıx</button></section>`;
-      app.querySelectorAll("[data-o]").forEach((b) => b.onclick = () => ans(q, +b.dataset.o)); document.getElementById("quit").onclick = end;
+    function rules() {
+      return new Promise((ok) => {
+        const m = document.createElement("div"); m.className = "wd-modal";
+        m.innerHTML = `<div class="wd-modal-box" role="dialog" aria-modal="true"><div class="wd-modal-ico">🛡️</div><h2>Döyüş qaydaları</h2><p style="text-align:left">⏱️ Hər suala 45 saniyə vaxtın var.<br>📵 Döyüş vaxtı başqa proqrama və ya səhifəyə keçmək olmaz, döyüş ləğv olunur.<br>🚫 2-ci dəfə çıxsan, 1 saat, 3-cü dəfə sabaha qədər fasilə.<br>💪 Güc döyüş bitəndə yazılır.</p><button class="btn btn-primary btn-block" data-y>Hazıram ⚔️</button><button class="btn btn-ghost btn-block" data-n style="margin-top:8px">Geri</button></div>`;
+        document.body.append(m); const end = (v) => { m.remove(); if (v) try { localStorage.setItem("wd_battle_rules", "1"); } catch {} ok(v); };
+        m.querySelector("[data-y]").onclick = () => end(true); m.querySelector("[data-n]").onclick = () => end(false);
+      });
     }
-    async function ans(q, o) {
-      const bs = [...app.querySelectorAll("[data-o]")]; bs.forEach((b) => b.disabled = true);
-      const { data: r, error } = await sb.rpc("world_answer", { p_city: sel, p_qid: q.id, p_choice: o }); if (error) { toast(translateError(error), "err"); bs.forEach((b) => b.disabled = false); return; }
-      B.r[B.i] = r.ok; B.power = r.power; B.need = r.need; bs.forEach((b) => { if (+b.dataset.o === r.ans) b.className = "g"; else if (+b.dataset.o === o) b.className = "b"; });
-      if (r.won) { B.won = true; confetti(); }
-      document.getElementById("fx").innerHTML = `${r.won ? `<div class="cap">👑 “${esc(L().name)}” artıq sənindir!</div>` : ""}${r.expl ? `<div class="ex">${esc(r.expl)}</div>` : ""}<button class="btn btn-primary" id="nx" style="width:100%;margin-top:12px">${B.i + 1 < B.qs.length ? "Növbəti" : "Nəticə"}</button>`;
-      document.getElementById("nx").onclick = () => { B.i++; ask(); };
+    async function ask() {
+      const b = B; if (b.i >= b.n) return end();
+      const { data: q, error } = await sb.rpc("world_next", { p_run: b.run }); if (B !== b) return;
+      if (error || !q) { app.innerHTML = `<section class="card bt"><p>${esc(error ? translateError(error) : "Sual tapılmadı")}</p><button class="btn btn-primary" id="again">Yenidən yoxla</button> <button class="btn btn-ghost" id="quit">Döyüşdən çıx</button></section>`; document.getElementById("again").onclick = ask; document.getElementById("quit").onclick = end; return; }
+      const ord = q.opts.map((_, i) => i).sort(() => Math.random() - .5), l = L();
+      app.innerHTML = `<section class="card bt"><div class="top"><span>⚔️ <span lang="en">${esc(l.name)}</span></span><span>Gücün: ${b.base}${b.good ? ` <b style="color:var(--ok)">+${b.good}</b>` : ""}</span></div><div class="dots">${Array.from({ length: b.n }, (_, i) => `<i class="${b.r[i] === true ? "g" : b.r[i] === false ? "b" : ""}"></i>`).join("")}</div>
+        <div class="tm" role="timer"><i></i><b></b></div><p class="q" lang="en">${qHtml(q.text)}</p><div class="bo" lang="en">${ord.map((o, k) => `<button data-o="${o}" disabled><b>${"ABCDE"[k]})</b> ${esc(q.opts[o])}</button>`).join("")}</div><div id="fx"></div><button class="btn btn-ghost btn-sm" id="quit" style="margin-top:14px">Döyüşü bitir</button></section>`;
+      const bs = [...app.querySelectorAll("[data-o]")], bar = app.querySelector(".tm i"), num = app.querySelector(".tm b"), till = Date.now() + q.left * 1000; let done = false;
+      setTimeout(() => { if (!done) bs.forEach((x) => x.disabled = false); }, 1100);
+      const go = async (o) => { if (done) return; done = true; clearInterval(b.iv); bs.forEach((x) => x.disabled = true); await ans(b, o, bs, () => { done = false; run(); bs.forEach((x) => x.disabled = false); }); };
+      const paint = () => { const s = Math.max(0, (till - Date.now()) / 1000); bar.style.width = `${s / b.sec * 100}%`; num.textContent = Math.ceil(s); bar.parentNode.classList.toggle("hot", s <= 10); if (s <= 0) go(null); };
+      const run = () => { clearInterval(b.iv); b.iv = setInterval(paint, 250); paint(); }; run();
+      bs.forEach((x) => x.onclick = () => go(+x.dataset.o)); document.getElementById("quit").onclick = () => { clearInterval(b.iv); done = true; end(); };
+    }
+    async function ans(b, o, bs, retry) {
+      const { data: r, error } = await sb.rpc("world_answer", { p_run: b.run, p_choice: o }); if (B !== b) return;
+      if (error) { toast(translateError(error), "err"); return setTimeout(() => B === b && retry(), 1500); }
+      b.r[b.i] = r.ok; if (r.ok) b.good++; bs.forEach((x) => { if (+x.dataset.o === r.ans) x.className = "g"; else if (+x.dataset.o === o) x.className = "b"; });
+      document.getElementById("fx").innerHTML = `${o === null || r.late ? '<div class="ex">⏰ Vaxt bitdi</div>' : r.fast ? '<div class="ex">Çox tez cavab verdin, sualı oxu 🙂</div>' : ""}${r.expl ? `<div class="ex">${esc(r.expl)}</div>` : ""}<button class="btn btn-primary" id="nx" style="width:100%;margin-top:12px">${b.i + 1 < b.n ? "Növbəti" : "Nəticə"}</button>`;
+      document.getElementById("nx").onclick = (e) => { e.target.disabled = true; b.i++; ask(); };
     }
     async function end() {
-      const b = B; B = null; await load(); const ok = b.r.filter(Boolean).length; if (!b.r.length) return;
-      toast(b.won ? `👑 Ərazi sənindir! ${ok}/${b.r.length} düzgün` : b.need > 0 ? `${ok}/${b.r.length} düzgün. Fəth üçün daha ${b.need} güc lazımdır` : `${ok}/${b.r.length} düzgün, müdafiən gücləndi 🛡️`, "ok");
+      const b = B; if (!b) return; clearInterval(b.iv);
+      const ok = b.good, n = b.r.length; let r = {};
+      if (n) { const x = await sb.rpc("world_end", { p_run: b.run }); if (B !== b) return; if (x.error) { toast(translateError(x.error), "err"); if (!/bitib/.test(x.error.message || "")) { app.innerHTML = '<section class="card bt"><p>Nəticə yazılmadı. İnterneti yoxla.</p><button class="btn btn-primary" id="again">Yenidən göndər</button></section>'; document.getElementById("again").onclick = end; return; } } else r = x.data; }
+      b.g.stop(); B = null; const land = L().name; await load(); if (!n) return;
+      if (r.won) { confetti(); app.insertAdjacentHTML("afterbegin", `<div class="cap" style="margin:0 0 14px">👑 “${esc(land)}” artıq sənindir!</div>`); }
+      toast(r.won ? `👑 Ərazi sənindir! ${ok}/${n} düzgün` : r.need > 0 ? `${ok}/${n} düzgün. Fəth üçün daha ${r.need} güc lazımdır` : `${ok}/${n} düzgün, müdafiən gücləndi 🛡️`, "ok");
+    }
+    async function cheat(why, sec) {
+      const b = B; if (!b) return; clearInterval(b.iv); B = null;
+      let r = null; for (let k = 0; k < 4 && !r; k++) { r = (await sb.rpc("world_leave", { p_run: b.run, p_why: why, p_sec: sec })).data; if (!r) await new Promise((x) => setTimeout(x, 1500)); }
+      const u = r?.until && new Date(r.until);
+      app.innerHTML = `<section class="card" style="text-align:center"><div style="font-size:3rem">🛡️</div><h2>Döyüş ləğv olundu</h2><p>Döyüş vaxtı səhifədən ${sec} saniyə kənarda qaldın. Bu döyüşün gücü yazılmadı.</p><p><b>${u ? `Fasilə: ${u.toLocaleString("az", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Baku" })}-a qədər` : r?.n === 1 ? "Bu, xəbərdarlıqdır. Növbəti dəfə 1 saat fasilə olacaq." : ""}</b></p><button class="btn btn-primary" id="bk">Xəritəyə qayıt</button></section>`;
+      document.getElementById("bk").onclick = () => load(); scrollTo(0, 0);
+    }
+    async function cheats() {
+      const { data } = await sb.rpc("admin_world_cheats"); if (!data) return;
+      const el = document.getElementById("chl"); el.innerHTML = `<section class="card" style="margin-top:14px"><h3 style="margin:0 0 6px">🛡️ Döyüşdən çıxanlar (30 gün)</h3>${data.length ? data.map((c) => `<div class="ev" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>${esc(c.name)}</b> <span class="muted small">${esc(classLabel(c.class))}</span><br><small>${c.n} dəfə, bu gün ${c.today} · son: ${esc(c.why || "")}${c.until ? " · ⛔ fasilədə" : ""}</small></div>${c.today ? `<button class="btn btn-ghost btn-sm" data-fg="${c.id}">Bağışla</button>` : ""}</div>`).join("") : '<p class="muted" style="margin:0">Heç kim yoxdur.</p>'}</section>`;
+      el.querySelectorAll("[data-fg]").forEach((x) => x.onclick = async () => { const { error } = await sb.rpc("admin_world_forgive", { p_user: x.dataset.fg }); toast(error ? translateError(error) : "Bu günkü pozuntular silindi ✓", error ? "err" : "ok"); cheats(); });
     }
     addEventListener("keydown", (e) => { if (!B) return; const k = "abcde".indexOf(e.key.toLowerCase()); if (k >= 0) app.querySelectorAll("[data-o]:not(:disabled)")[k]?.click(); else if (e.key === "Enter") document.getElementById("nx")?.click(); });
     async function start() {
@@ -120,7 +157,7 @@
       if (me.status !== "approved" && me.role !== "admin") { location.href = "portal.html"; return; }
       startGuard({ me, page: "ümumi xəritə", onBlocked: () => location.reload() });
       giftRibbon(document.getElementById("rib"), 0);
-      await load(); setInterval(() => { if (!B && !document.hidden) load(true); }, 25000);
+      await load(); if (me.role === "admin") cheats(); setInterval(() => { if (!B && !document.hidden) load(true); }, 25000);
     }
     start();
   </script>

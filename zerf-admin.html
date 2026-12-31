@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sirli zərflər — Admin — Wordora</title>
+  <meta name="theme-color" content="#0e1f3d">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("wd_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <style>
+    .kp { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; } .kp div { background: var(--soft); border-radius: 16px; padding: 12px 14px; } .kp b { display: block; font: 700 1.6rem var(--display); } .kp span { font-size: .82rem; color: var(--muted); }
+    .it { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; background: var(--card); overflow-wrap: anywhere; } .it.off { opacity: .55; } .it .q { font-weight: 600; margin: 6px 0; } .it ul { margin: 0 0 8px; padding-left: 1.2rem; } .an { border-top: 1px solid var(--line); padding: 8px 0; } .act { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; } .rp { color: var(--bad); font-weight: 600; font-size: .88rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="index.html"><img src="assets/img/logo-icon.png" alt=""><span>WORD<span class="ora">ORA</span></span></a>
+      <nav class="topbar-actions"><a class="btn btn-ghost btn-sm" href="admin.html">← Admin panel</a></nav>
+    </div>
+  </header>
+  <main class="container" id="app" style="max-width:860px"><div class="spinner"></div></main>
+  <script type="module">
+    import { sb, configured, getMyProfile, esc, translateError, toast, classLabel, formatDate } from "./assets/js/app.js";
+    import { THEMES } from "./assets/js/ask-themes.js";
+    const app = document.getElementById("app"), WHY = { wrong: "cavab səhvdir", rude: "təhqir / pis söz", other: "başqa" }, ST = { on: "", hid: "⏳ gizlədilib, yoxlama gözləyir", off: "🗑 silinib" };
+    let f = "all", q = "", D;
+    const reps = (r) => r?.length ? `<div class="rp">⚠️ ${r.length} şikayət: ${[...new Set(r)].map((x) => WHY[x]).join(", ")}</div>` : "";
+    const acts = (id, aid, st, rep, chk) => `${st !== "on" || (rep && !chk) ? `<button class="btn btn-ghost btn-sm" data-do="ok,${id},${aid}">✓ Qalsın</button>` : ""}${st !== "off" ? `<button class="btn btn-bad btn-sm" data-do="off,${id},${aid}">Sil</button>` : ""}`;
+    async function load() {
+      const { data, error } = await sb.rpc("admin_ask", { p_filter: f, p_q: q }); if (error) { app.innerHTML = `<div class="card empty">${esc(translateError(error))}</div>`; return; } D = data;
+      app.innerHTML = `<h1 style="margin:.2rem 0 12px">✉️ Sirli zərflər</h1><div class="kp"><div><b>${D.n}</b><span>sual</span></div><div><b>${D.today}</b><span>bu gün</span></div><div><b>${D.ans}</b><span>cavab</span></div><div><b>${D.people}</b><span>şagird</span></div></div>
+        <div class="tabs" style="margin-bottom:12px">${[["all", "Hamısı"], ["rep", `⚠️ Şikayətlər (${D.rep})`], ["quiz", "✉️ Zərflər"], ["help", "🦉 Kömək"]].map(([k, n]) => `<button class="tab ${f === k ? "active" : ""}" data-f="${k}">${n}</button>`).join("")}</div><input id="s" placeholder="Ad və ya mətn axtar…" value="${esc(q)}" style="margin-bottom:12px">
+        ${D.rows.length ? D.rows.map((r) => `<div class="it ${r.status === "off" ? "off" : ""}"><div class="small muted">${THEMES[r.theme].i} <b style="color:var(--text)">${esc(r.name)}</b> · ${esc(classLabel(r.class))} · ${r.kind === "help" ? "kömək" : r.to_name ? "🎯 " + esc(r.to_name) : "hamıya"} · ${formatDate(r.at)} ${ST[r.status]}</div><div class="q">${esc(r.text)}</div>${r.opts ? `<ul>${r.opts.map((o, i) => `<li>${esc(o)}${i === r.ans ? " ✅" : ""}</li>`).join("")}</ul><div class="small muted">${r.n} cavab, ${r.good} düzgün${r.expl ? " · 💡 " + esc(r.expl) : ""}</div>` : ""}${reps(r.reps)}
+          <div class="act">${acts(r.id, 0, r.status, r.reps, r.checked)}<button class="btn btn-ghost btn-sm" data-m="${r.user_id},${r.muted ? "" : 1}">${r.muted ? "🔈 Yazmağa icazə ver" : "🔇 24 saat susdur"}</button></div>
+          ${(r.answers || []).map((a) => `<div class="an"><b>${esc(a.name)}</b> <span class="small muted">${ST[a.status]}</span><br>${esc(a.body)}${reps(a.reps)}<div class="act">${acts(r.id, a.id, a.status, a.reps, a.checked)}<button class="btn btn-ghost btn-sm" data-m="${a.user_id},1">🔇 24 saat susdur</button></div></div>`).join("")}</div>`).join("") : '<div class="card empty">Burada heç nə yoxdur.</div>'}`;
+      app.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { f = b.dataset.f; load(); }); document.getElementById("s").onchange = (e) => { q = e.target.value; load(); };
+      const run = async (fn, a, m) => { const { error } = await sb.rpc(fn, a); toast(error ? translateError(error) : m, error ? "err" : "ok"); load(); };
+      app.querySelectorAll("[data-do]").forEach((b) => b.onclick = () => { const [a, i, x] = b.dataset.do.split(","); run("admin_ask_do", { p_act: a, p_id: +i, p_aid: +x }, a === "ok" ? "Saxlanıldı ✓" : "Silindi ✓"); });
+      app.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { const [u, on] = b.dataset.m.split(","); run("admin_ask_mute", { p_user: u, p_on: !!on }, on ? "24 saat yaza bilməyəcək (chat daxil)" : "Yazmağa icazə verildi"); });
+    }
+    (async () => { if (!configured) return; const me = await getMyProfile().catch(() => null); if (!me) return location.href = "login.html"; if (me.role !== "admin" || me.status !== "approved") return location.href = "portal.html"; load(); })();
+  </script>
+</body>
+</html>
