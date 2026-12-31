@@ -113,7 +113,7 @@
         <div class="chat" id="chat"></div>
         <div class="composer">
           <form id="f"><textarea id="q" rows="1" maxlength="2500" placeholder="${esc(M.ph)}"></textarea><button class="send" id="send" aria-label="Göndər">➤</button></form>
-          <div class="foot"><span>AI səhv edə bilər — vacib şeyi müəllimdən soruş.</span><button type="button" id="new">Yeni söhbət</button></div>
+          <div class="foot"><span>AI səhv edə bilər. Yazışmanı müəllimin görə bilər.</span><button type="button" id="new">Yeni söhbət</button></div>
         </div>`;
       drawChat();
       app.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { if (busy) return; mode = b.dataset.m; saveHist(); render(); });
@@ -175,6 +175,7 @@
         h.push({ role: "assistant", content: answer });
         if (h.length > 40) h.splice(0, h.length - 40);
         saveHist();
+        sb.rpc("ai_log", { p_mode: m0, p_q: text, p_a: answer }).then(() => {}, () => {});
       } catch (e) {
         h.pop();   // cavabsız sual tarixçədə qalmasın
         bubble.className = "msg err"; bubble.textContent = errMsg(e.code, e.lim);
@@ -182,6 +183,20 @@
       } finally {
         busy = false; const s = $("send"); if (s) s.disabled = false;
       }
+    }
+
+    // Şagird bilməlidir ki, söhbətləri müəllim görür
+    const SEEN = () => "wd_ai_seen_" + me.id;
+    const seen = () => { try { return localStorage.getItem(SEEN()); } catch { return "1"; } };
+    function notice() {
+      app.innerHTML = `<div class="card blocked"><div class="big">👩‍🏫</div><h2>Başlamazdan əvvəl bil</h2><p>Wordora AI ilə yazışmalarını <b>müəllimin görə bilər</b>. Bu, sənə daha yaxşı kömək etmək üçündür.</p><p class="muted">Bu telefonda qalan əvvəlki söhbətlərin də müəllimə göstəriləcək. Şifrə, ünvan kimi şəxsi məlumat yazma.</p><button class="btn btn-primary" id="ok">Başa düşdüm, davam et</button> <a class="btn btn-ghost" href="portal.html">Geri</a></div>`;
+      $("ok").onclick = async () => {
+        const items = [];
+        for (const [k, h] of Object.entries(hist)) h.forEach((m, i) => { if (m.role === "user") items.push({ mode: k, q: m.content, a: h[i + 1]?.role === "assistant" ? h[i + 1].content : "" }); });
+        if (items.length) await sb.rpc("ai_log_old", { p_items: items }).then(() => {}, () => {});
+        try { localStorage.setItem(SEEN(), "1"); } catch {}
+        render();
+      };
     }
 
     async function start() {
@@ -195,7 +210,9 @@
         app.innerHTML = `<div class="card blocked"><div class="big">📝</div><h2>Sınaq gedir</h2><p class="muted">Sınaq yazarkən Wordora AI işləmir. Sınağı bitirəndən sonra yenə gəl.</p><a class="btn btn-primary" href="portal.html">Portala qayıt</a></div>`;
         return;
       }
-      loadHist(); render();
+      loadHist();
+      if (!status.admin && !seen()) return notice();
+      render();
     }
     start();
   </script>

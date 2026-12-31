@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI sualları — Admin — Wordora</title>
+  <meta name="theme-color" content="#0e1f3d">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("wd_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <style>
+    .kp { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 12px 0; } .kp div { background: var(--soft); border-radius: 16px; padding: 12px 14px; } .kp b { display: block; font: 800 1.6rem var(--display); } .kp span { font-size: .82rem; color: var(--muted); }
+    .pl { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; } .pl button { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 14px; padding: .5rem .8rem; font: 600 .88rem var(--font); cursor: pointer; text-align: left; } .pl button small { display: block; font-weight: 400; color: var(--muted); } .pl .on { background: var(--indigo); color: #fff; border-color: var(--indigo); } .pl .on small { color: #ddd8ff; }
+    .lg { margin-bottom: 10px; padding: 14px 16px; } .lg .h { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .84rem; color: var(--muted); } .lg .h b { color: var(--text); } .lg .q { margin: .4rem 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.03rem; font-weight: 600; } .lg details p { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--soft); border-radius: 12px; padding: 10px 12px; margin: 8px 0 0; } .lg summary { cursor: pointer; color: var(--indigo-text); font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="index.html"><img src="assets/img/logo-icon.png" alt=""><span>WORD<span class="ora">ORA</span></span></a>
+      <nav class="topbar-actions"><a class="btn btn-ghost btn-sm" href="admin.html">← Admin panel</a></nav>
+    </div>
+  </header>
+  <main class="container" id="app" style="max-width:860px"><div class="spinner"></div></main>
+
+  <script type="module">
+    import { sb, configured, getMyProfile, esc, translateError, toast, classLabel, formatDate } from "./assets/js/app.js";
+    const app = document.getElementById("app"), $ = (i) => document.getElementById(i);
+    let people = [], rows = [], who = null, q = "", more = false;
+    const MD = { chat: "💬 Sual", talk: "🗣️ Danışıq", quiz: "🎯 Mini-test" }, lab = (p) => p.role === "admin" ? "admin" : classLabel(p.class);
+    async function logs(add) {
+      const { data, error } = await sb.rpc("admin_ai_logs", { p_user: who, p_search: q || null, p_before: add ? rows.at(-1)?.id ?? null : null });
+      if (error) return toast(translateError(error), "err");
+      rows = add ? rows.concat(data) : data; more = data.length === 40; list();
+    }
+    function list() {
+      const p = people.find((x) => x.id === who), miss = p ? p.asked - p.saved : 0;
+      $("ls").innerHTML = (p && miss > 0 ? `<p class="muted small">${esc(p.name)} cəmi ${p.asked} sual verib, ${p.saved} sualın mətni var. Qalanları panel qurulmazdan əvvəl verilib; şagird Wordora AI-ı açıb xəbərdarlığı qəbul edəndə telefonunda qalanlar bura düşəcək.</p>` : "")
+        + (rows.length ? rows.map((r) => `<article class="card lg"><div class="h"><span><b>${esc(r.name)}</b> · ${esc(classLabel(r.class))}</span><span>${MD[r.mode] || ""} · ${r.old ? "əvvəlki söhbət" : formatDate(r.at)}</span></div><p class="q">${esc(r.q)}</p>${r.a ? `<details><summary>AI-ın cavabı</summary><p>${esc(r.a)}</p></details>` : ""}</article>`).join("") : '<div class="card empty">Hələ yazılmış sual yoxdur.</div>')
+        + (more ? '<button class="btn btn-ghost" id="mr" style="width:100%">Daha çox göstər</button>' : "");
+      if ($("mr")) $("mr").onclick = () => logs(true);
+    }
+    function render() {
+      const st = people.filter((p) => p.role !== "admin"), sum = (k) => st.reduce((a, p) => a + Number(p[k]), 0);
+      app.innerHTML = `<h1 style="margin:.2rem 0">💬 AI sualları</h1><p class="muted" style="margin:0">Şagirdlərin Wordora AI-dan soruşduqları. Şagirdlər yazışmanı müəllimin gördüyünü bilir.</p>
+        <div class="kp"><div><b>${sum("today")}</b><span>bu gün sual</span></div><div><b>${sum("asked")}</b><span>cəmi sual</span></div><div><b>${st.length}</b><span>istifadə edən şagird</span></div><div><b>${sum("saved")}</b><span>mətni saxlanan</span></div></div>
+        <div class="pl"><button data-p="" class="${who ? "" : "on"}">Hamısı<small>son suallar</small></button>${people.map((p) => `<button data-p="${p.id}" class="${who === p.id ? "on" : ""}">${esc(p.name)}<small>${esc(lab(p))} · ${p.asked} sual${p.today ? ` · bu gün ${p.today}` : ""}</small></button>`).join("")}</div>
+        <input id="s" class="input" type="search" placeholder="Suallarda axtar…" value="${esc(q)}" style="margin-bottom:12px"><div id="ls"><div class="spinner"></div></div>`;
+      app.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => { who = b.dataset.p || null; app.querySelectorAll("[data-p]").forEach((x) => x.classList.toggle("on", x === b)); logs(); });
+      let t; $("s").oninput = () => { clearTimeout(t); t = setTimeout(() => { q = $("s").value.trim(); logs(); }, 350); };
+    }
+    async function start() {
+      if (!configured) return; const me = await getMyProfile().catch(() => null);
+      if (!me) { location.href = "login.html"; return; } if (me.role !== "admin") { location.href = "portal.html"; return; }
+      const { data, error } = await sb.rpc("admin_ai_people"); if (error) { app.innerHTML = `<div class="card empty">${esc(translateError(error))}</div>`; return; }
+      people = data; render(); logs();
+    }
+    start();
+  </script>
+</body>
+</html>
