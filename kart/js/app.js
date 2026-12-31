@@ -10,7 +10,7 @@ import { openCards } from './cards.js?v=14';
 import { layout } from './bcard.js?v=14';
 import { band, avatar, day, wn, ago, empty, skel, histo, themeBtn, themeSeg, CHEV } from './ui.js?v=13';
 import { brand, field, tilt, countUp, onView, demo, scenes, opening, whenOpen } from './fx.js?v=12';
-import { wordoraLogin, myResults } from './wordora.js?v=2';
+import { wordoraLogin, myResults } from './wordora.js?v=3';
 opening();
 
 const app = document.getElementById('app'), tst = document.getElementById('toast');

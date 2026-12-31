@@ -3,6 +3,7 @@
 // =========================================================
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { SUPABASE_URL, SUPABASE_KEY, EMAIL_DOMAIN, CLASSES, MAG_CLASS } from "./config.js";
+import { loadVisibility } from "./vis.js";
 
 export { CLASSES, MAG_CLASS };
 export const SCHOOL_CLASSES = CLASSES.filter((c) => c !== MAG_CLASS);
@@ -16,6 +17,9 @@ export const sb = configured
       auth: { persistSession: true, autoRefreshToken: true },
     })
   : null;
+
+// Baş adminin gizlətdiyi bölmələr
+export const visibility = sb ? loadVisibility(sb) : Promise.resolve(null);
 
 // ---------- Xəta bildirişi: şagirddə sayt xəta verəndə müəllimə Telegram-la xəbər gedir ----------
 let errSent = 0;

@@ -115,6 +115,7 @@ Supabase → **SQL Editor** → **New query** → aşağıdakı faylları **ard�
 50. `supabase/54-world.sql` — 🌍 Ümumi xəritə: bütün şagirdlər bir xəritədə ərazi uğrunda yarışır, hər ay yeni mövsüm
 51. `supabase/55-questions-2027.sql` — sual bankına yeni orijinal suallar
 52. `supabase/56-ai-logs.sql` — 💬 AI sualları paneli (`ai-admin.html`) və yeni mövzuların xəritə əraziləri
+53. `supabase/57-visibility.sql` — Görünüş: baş admin istədiyi bölməni gizlədir, onu yalnız özü görür (Admin panel → 👑 Adminlər → 👁 Görünüş)
 
 Hər dəfə: GitHub-da faylı aç → **Copy raw file** → Supabase-ə yapışdır → **Run** → "Success".
 

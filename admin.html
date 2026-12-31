@@ -307,11 +307,17 @@ What is the past of &quot;go&quot;?  [x2]
         <div class="field"><input id="own-q" placeholder="Şagirdin adı və ya istifadəçi adı…" autocomplete="off"></div>
         <div id="own-found" class="muted small">Ən azı 2 hərf yazın.</div>
       </div>
+      <div class="card" style="margin-top:16px" id="vis-card">
+        <h2 style="font-size:1.15rem">👁 Görünüş</h2>
+        <p class="muted small" style="margin:.2rem 0 .8rem">Bağladığınız bölməni yalnız siz görürsünüz (sizdə qırıq xətt içində qalır). Qalan bölmələrə təsir etmir, içindəki məlumat silinmir. İstədiyiniz vaxt yenidən açın.</p>
+        <div id="vis-list"><div class="spinner"></div></div>
+      </div>
     </section>
   </template>
 
   <script type="module">
     import { sb, configured, getMyProfile, logout, esc, formatDate, classLabel, toast, translateError, CLASSES, showConfigWarning, MAG_CLASS, SCHOOL_CLASSES, isMag, loadStudyGroups, testAudience } from "./assets/js/app.js";
+    import { SECTIONS, loadVisibility } from "./assets/js/vis.js";
     import { testFilesInfo, autoCleanTests } from "./assets/js/test-files.js";
 
     // ---- Bölmə: məktəb və ya magistratura (şagirdlər, materiallar, elanlar, tapşırıqlar ayrıdır) ----
@@ -488,7 +494,27 @@ What is the past of &quot;go&quot;?  [x2]
       document.getElementById("own-q").value = ""; document.getElementById("own-found").textContent = "Ən azı 2 hərf yazın.";
       loadOwner();
     }
+    async function loadVis() {
+      const box = document.getElementById("vis-list");
+      const v = await loadVisibility(sb);
+      if (!v) { box.innerHTML = '<div class="muted">Siyahı açılmadı. Səhifəni yeniləyin.</div>'; return; }
+      const part = (title, pre) => `<h3 style="font-size:1rem;margin:1rem 0 .3rem">${title}</h3>` + SECTIONS.filter((x) => x.k.startsWith(pre)).map((x) => {
+        const off = v.hidden.includes(x.k);
+        return `<label style="display:flex;align-items:center;gap:.7rem;padding:.55rem 0;border-bottom:1px solid var(--line);cursor:pointer">
+          <input type="checkbox" data-vis="${x.k}" ${off ? "" : "checked"} style="width:20px;height:20px;margin:0;flex:none;accent-color:var(--violet)">
+          <span style="flex:1;min-width:0">${esc(x.n)}</span><span class="small muted">${off ? "🔒 Yalnız siz" : "Hər kəs"}</span></label>`;
+      }).join("");
+      box.innerHTML = part("Şagird bölmələri", "s-") + part("Admin bölmələri", "a-").replaceAll(">Hər kəs<", ">Bütün adminlər<");
+      box.onchange = async (e) => {
+        const i = e.target; if (!i.dataset.vis) return;
+        i.disabled = true;
+        const { error } = await sb.rpc("owner_set_hidden", { p_key: i.dataset.vis, p_hidden: !i.checked });
+        if (error) toast(translateError(error), "err"); else toast(i.checked ? "Açıldı ✓" : "Gizlədildi ✓ Yalnız siz görürsünüz", "ok");
+        loadVis();
+      };
+    }
     async function loadOwner() {
+      loadVis();
       const box = document.getElementById("own-list");
       const { data, error } = await sb.rpc("owner_admins");
       if (error) { box.innerHTML = `<div class="muted">${esc(translateError(error))}</div>`; return; }

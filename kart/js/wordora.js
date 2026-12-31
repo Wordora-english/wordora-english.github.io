@@ -6,7 +6,9 @@ async function client() {
     import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'),
     import('../../assets/js/config.js'),
   ]);
-  return (cl = createClient(cfg.SUPABASE_URL, cfg.SUPABASE_KEY));
+  cl = createClient(cfg.SUPABASE_URL, cfg.SUPABASE_KEY);
+  import('../../assets/js/vis.js').then((m) => m.loadVisibility(cl)).catch(() => {});   // baş admin bu bölməni gizlədibsə
+  return cl;
 }
 // 'admin' — giriş açarı alındı; 'student' — şagirddir; null — Wordora-ya daxil olmayıb
 export async function wordoraLogin(store) {

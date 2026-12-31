@@ -2,9 +2,9 @@
 // Həmişə əvvəlcə internetdən götürür (yeniliklər dərhal çatsın),
 // internet yoxdursa, yadda saxlanmış nüsxəni göstərir.
 // Supabase sorğuları və PDF-lər heç vaxt yaddaşa yazılmır.
-const CACHE = "wordora-v73";
+const CACHE = "wordora-v74";
 const SHELL = ["./", "index.html", "login.html", "portal.html", "assets/css/style.css", "assets/js/app.js",
-  "assets/js/config.js", "assets/img/logo-icon.png", "assets/img/favicon-32.png", "offline.html"];
+  "assets/js/config.js", "assets/js/vis.js", "assets/img/logo-icon.png", "assets/img/favicon-32.png", "offline.html"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}));
