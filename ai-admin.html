@@ -41,14 +41,14 @@
     }
     function list() {
       const p = people.find((x) => x.id === who), miss = p ? p.asked - p.saved : 0;
-      $("ls").innerHTML = (p && miss > 0 ? `<p class="muted small">${esc(p.name)} cəmi ${p.asked} sual verib, ${p.saved} sualın mətni var. Qalanları panel qurulmazdan əvvəl verilib; şagird Wordora AI-ı açıb xəbərdarlığı qəbul edəndə telefonunda qalanlar bura düşəcək.</p>` : "")
+      $("ls").innerHTML = (p && miss > 0 ? `<p class="muted small">${esc(p.name)} cəmi ${p.asked} sual verib, ${p.saved} sualın mətni var. Qalanları panel qurulmazdan əvvəl verilib; şagird Wordora AI-a növbəti sualını yazanda telefonunda qalanlar bura düşəcək.</p>` : "")
         + (rows.length ? rows.map((r) => `<article class="card lg"><div class="h"><span><b>${esc(r.name)}</b> · ${esc(classLabel(r.class))}</span><span>${MD[r.mode] || ""} · ${r.old ? "əvvəlki söhbət" : formatDate(r.at)}</span></div><p class="q">${esc(r.q)}</p>${r.a ? `<details><summary>AI-ın cavabı</summary><p>${esc(r.a)}</p></details>` : ""}</article>`).join("") : '<div class="card empty">Hələ yazılmış sual yoxdur.</div>')
         + (more ? '<button class="btn btn-ghost" id="mr" style="width:100%">Daha çox göstər</button>' : "");
       if ($("mr")) $("mr").onclick = () => logs(true);
     }
     function render() {
       const st = people.filter((p) => p.role !== "admin"), sum = (k) => st.reduce((a, p) => a + Number(p[k]), 0);
-      app.innerHTML = `<h1 style="margin:.2rem 0">💬 AI sualları</h1><p class="muted" style="margin:0">Şagirdlərin Wordora AI-dan soruşduqları. Şagirdlər yazışmanı müəllimin gördüyünü bilir.</p>
+      app.innerHTML = `<h1 style="margin:.2rem 0">💬 AI sualları</h1><p class="muted" style="margin:0">Şagirdlərin Wordora AI-dan soruşduqları.</p>
         <div class="kp"><div><b>${sum("today")}</b><span>bu gün sual</span></div><div><b>${sum("asked")}</b><span>cəmi sual</span></div><div><b>${st.length}</b><span>istifadə edən şagird</span></div><div><b>${sum("saved")}</b><span>mətni saxlanan</span></div></div>
         <div class="pl"><button data-p="" class="${who ? "" : "on"}">Hamısı<small>son suallar</small></button>${people.map((p) => `<button data-p="${p.id}" class="${who === p.id ? "on" : ""}">${esc(p.name)}<small>${esc(lab(p))} · ${p.asked} sual${p.today ? ` · bu gün ${p.today}` : ""}</small></button>`).join("")}</div>
         <input id="s" class="input" type="search" placeholder="Suallarda axtar…" value="${esc(q)}" style="margin-bottom:12px"><div id="ls"><div class="spinner"></div></div>`;
