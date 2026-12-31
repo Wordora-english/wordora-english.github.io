@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ümumi xəritə — Wordora</title>
+  <meta name="theme-color" content="#0e1f3d">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("wd_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <style>
+    .tabs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px; } .tabs2 a { text-align: center; padding: .6rem; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); text-decoration: none; font: 700 .96rem var(--display); } .tabs2 a.on { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+    .sea { border-radius: 22px; overflow: hidden; background: radial-gradient(circle at 50% 45%, #c9ebff, #7cc0ee 75%); border: 1px solid var(--line); } [data-theme="dark"] .sea { background: radial-gradient(circle at 50% 45%, #24457a, #0d1f42 78%); }
+    .sea svg { display: block; width: 100%; height: auto; } .ld { cursor: pointer; } .ld path { stroke: #fff; stroke-width: 1.6; transition: fill .4s; } .ld:hover path { filter: brightness(1.06); } .ld.on path { stroke: #0e1f3d; stroke-width: 4; } .ld:focus-visible { outline: none; } .ld:focus-visible path { stroke: #0e1f3d; stroke-width: 4; }
+    .bd { fill: none; stroke: #0e1f3d; stroke-opacity: .55; stroke-width: 3; pointer-events: none; }
+    .ld text { font-family: var(--display); font-weight: 800; text-anchor: middle; fill: #0e1f3d; paint-order: stroke; stroke: rgba(255,255,255,.88); stroke-width: 4px; pointer-events: none; }
+    .hd h1 { margin: 0; font-size: 1.7rem; } .hd p { margin: 0 0 10px; color: var(--muted); }
+    .strip { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; } .strip span { background: var(--soft); border-radius: 99px; padding: .3rem .8rem; font-size: .87rem; font-weight: 600; }
+    .lp { margin-top: 14px; } .lp h2 { margin: 0; } .own { display: flex; align-items: center; gap: 10px; margin: 10px 0; } .av { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font: 800 1rem var(--display); color: #0e1f3d; flex: none; }
+    .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 14px; } .duo h3 { margin: 0 0 8px; }
+    .ev { padding: 8px 0; border-top: 1px solid var(--line); font-size: .92rem; } .ev:first-of-type { border-top: 0; } .ev small { color: var(--muted); }
+    .bt .top { display: flex; justify-content: space-between; font-weight: 700; } .dots { display: flex; gap: 5px; margin: 10px 0 14px; } .dots i { flex: 1; height: 8px; border-radius: 8px; background: var(--soft); } .dots .g { background: var(--ok); } .dots .b { background: var(--bad); }
+    .bt .q { font-size: 1.12rem; font-weight: 600; line-height: 1.5; margin: 0 0 12px; } .bo { display: grid; gap: 8px; } .bo button { text-align: left; border: 1.5px solid var(--line); background: var(--card); color: var(--text); border-radius: 13px; padding: .75rem .9rem; font: 500 1rem var(--font); cursor: pointer; } .bo .g { background: var(--ok-bg); border-color: var(--ok); } .bo .b { background: var(--bad-bg); border-color: var(--bad); }
+    .ex { margin-top: 12px; padding: 12px; background: var(--soft); border-radius: 12px; font-size: .94rem; } .cap { text-align: center; padding: 14px; border-radius: 16px; background: linear-gradient(100deg, #ffe9a8, #ffcf57); color: #3b2500; font: 800 1.15rem var(--display); margin-top: 12px; }
+    .rk { width: 100%; border-collapse: collapse; font-size: .92rem; } .rk td { padding: 8px 6px; border-top: 1px solid var(--line); } .rk tr:first-child td { border-top: 0; } .rk td:first-child { width: 48px; } .rk td:last-child { text-align: right; font-weight: 700; white-space: nowrap; } .rk tr.me td { background: var(--soft); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="index.html"><img src="assets/img/logo-icon.png" alt=""><span>WORD<span class="ora">ORA</span></span></a>
+      <nav class="topbar-actions"><a class="btn btn-ghost btn-sm" href="portal.html">← Portal</a></nav>
+    </div>
+  </header>
+  <main class="container" style="max-width:940px;padding-top:14px;padding-bottom:40px">
+    <div id="rib"></div>
+    <div id="app"><div class="spinner"></div></div>
+  </main>
+  <script type="module">
+    import { sb, configured, qHtml, getMyProfile, esc, toast, translateError, classLabel } from "./assets/js/app.js";
+    import { startGuard } from "./assets/js/guard.js";
+    import { SHAPES, LANDS } from "./assets/js/map-shapes.js?v=2";
+    import { giftRibbon, confetti } from "./assets/js/gift.js?v=2";
+    const C = { noun: "Noun Land", pron: "Pronounia", adj: "Adjectiva", tense: "Tensetan", verb: "Verbia", syntax: "Syntaxia", prep: "Preposia", vocab: "Vocabia" };
+    const AZ = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
+    let me, D, sel = 0, B = null, poll = 0; const app = document.getElementById("app");
+    // hər sahibin öz rəngi: siyahıdakı yerinə görə, dünyada eyni rəng təkrarlanmır
+    const col = (id) => { if (!id) return "#f6f1e4"; if (id === D.me) return "#ffcf57"; const o = [...new Set(D.lands.filter((l) => l.owner && l.owner !== D.me).map((l) => l.owner))].sort(), i = o.indexOf(id); return `hsl(${(200 + i * 137.5) % 360} ${i % 2 ? 62 : 74}% ${[72, 62, 80][i % 3]}%)`; };
+    const ini = (n) => (n || "").trim().split(/\s+/).slice(0, 2).map((x) => x[0]).join("").toLocaleUpperCase("az");
+    const short = (n) => { const a = (n || "").trim().split(/\s+/); return a[0] + (a[1] ? " " + a[1][0] + "." : ""); };
+    const ago = (t) => { const m = Math.max(0, Math.round((new Date(D.now) - new Date(t)) / 6e4)); return m < 1 ? "indicə" : m < 60 ? `${m} dəq əvvəl` : m < 1440 ? `${Math.floor(m / 60)} saat əvvəl` : `${Math.floor(m / 1440)} gün əvvəl`; };
+    const L = () => D.lands.find((l) => l.id === sel);
+    async function load(quiet) {
+      const { data, error } = await sb.rpc("world_info");
+      if (error) { if (!quiet) app.innerHTML = `<div class="card empty">${esc(translateError(error))}</div>`; return; }
+      D = data; if (!sel) sel = (D.lands.find((l) => l.owner === D.me) || D.lands.find((l) => !l.owner) || D.lands[0]).id;
+      if (B) return; draw(); news();
+    }
+    function news() {
+      let last = 0; try { last = +localStorage.getItem("wd_world_ev") || 0; localStorage.setItem("wd_world_ev", D.events[0]?.id || last); } catch {}
+      const lost = D.events.filter((e) => e.lost && !e.won && e.id > last); if (lost.length) toast(`⚔️ ${short(lost[0].name)} sənin “${lost[0].land}” ərazini aldı! Geri qaytar!`, "err");
+    }
+    function svg() {
+      return `<svg viewBox="0 40 800 560" role="group" aria-label="Ümumi xəritə"><path d="${SHAPES.coast}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="22"/>${[...D.lands].sort((a, b) => (a.id === sel) - (b.id === sel)).map((l) => { const S = LANDS[l.id];
+        return `<g class="ld ${l.id === sel ? "on" : ""}" data-l="${l.id}" tabindex="0" role="button" aria-label="${esc(l.name)}: ${l.owner ? esc(l.oname) : "boşdur"}"><path d="${S.d}" fill="${col(l.owner)}"/><text x="${S.c[0]}" y="${S.c[1] + 2}" font-size="${l.owner ? 25 : 20}">${l.owner ? (l.owner === D.me ? "👑" : esc(ini(l.oname))) : "🏳️"}</text>${l.owner ? `<text x="${S.c[0]}" y="${S.c[1] + 20}" font-size="15">⚔${l.power}</text>` : ""}</g>`; }).join("")}${Object.keys(C).map((k) => `<path class="bd" d="${SHAPES[k].d}"/>`).join("")}</svg>`;
+    }
+    function draw() {
+      const l = L(), mine = D.lands.filter((x) => x.owner === D.me).length, free = D.lands.filter((x) => !x.owner).length, d = new Date(D.season + "T12:00:00"), end = new Date(d.getFullYear(), d.getMonth() + 1, 1), days = Math.max(1, Math.ceil((end - new Date(D.now)) / 864e5));
+      const need = l.owner === D.me ? 0 : Math.max(5, (l.power || 0) + 1) - l.mine;
+      app.innerHTML = `<nav class="tabs2"><a href="xerite.html">🚩 Mənim xəritəm</a><a class="on" href="dunya.html" aria-current="page">🌍 Ümumi xəritə</a></nav>
+        <div class="hd"><h1>🌍 Ümumi xəritə</h1><p>Bütün Wordora bir xəritədə! Ərazi seç, suallara cavab ver, onu ələ keçir və qoru.</p></div>
+        <div class="strip"><span>👑 Mənim: ${mine}</span><span>🏳️ Boş: ${free}</span><span>⏳ ${AZ[d.getMonth()]} mövsümü: ${days} gün qalıb</span></div>
+        ${D.last ? `<p class="muted small">Keçən ayın imperatoru: <b>${esc(D.last.name)}</b>, ${D.last.n} ərazi 👑</p>` : ""}
+        <div class="sea">${svg()}</div>
+        <section class="card lp" id="lp"><p class="muted small" style="margin:0">${C[l.country]}</p><h2 lang="en">${esc(l.name)}</h2>
+          <div class="own"><span class="av" style="background:${col(l.owner)}">${l.owner ? (l.owner === D.me ? "👑" : esc(ini(l.oname))) : "🏳️"}</span><div>${l.owner ? `<b>${l.owner === D.me ? "Bu ərazi sənindir!" : esc(l.oname)}</b><br><span class="muted small">${l.owner === D.me ? "" : esc(classLabel(l.oclass)) + " · "}gücü ${l.power}</span>` : '<b>Hələ heç kimin deyil</b><br><span class="muted small">Birinci 5 güc toplayan alır</span>'}</div></div>
+          <p style="margin:0 0 12px">${l.owner === D.me ? `Gücün: <b>${l.mine}</b>. Döyüşdükcə müdafiən artır, onu almaq çətinləşir.` : `Sənin gücün: <b>${l.mine}</b>. Ələ keçirmək üçün daha <b>${need}</b> düzgün cavab lazımdır.`}</p>
+          ${D.student ? `<button class="btn btn-primary" id="go" style="width:100%">${l.owner === D.me ? "🛡️ Müdafiəni gücləndir" : "⚔️ Hücum et"} · 10 sual</button>` : '<p class="muted small" style="margin:0">Admin baxır, döyüşdə yalnız şagirdlər iştirak edir.</p>'}</section>
+        <div class="duo"><section class="card"><h3>🏆 Ən güclü imperiyalar</h3>${D.top.length ? `<table class="rk">${D.top.map((t, i) => `<tr class="${t.id === D.me ? "me" : ""}"><td><span class="av" style="background:${col(t.id)};width:32px;height:32px;font-size:.85rem">${t.id === D.me ? "👑" : esc(ini(t.name))}</span></td><td>${i + 1}. ${esc(t.name)} <span class="muted small">${esc(classLabel(t.class))}</span></td><td>${t.n} ərazi</td></tr>`).join("")}</table>` : '<p class="muted">Xəritə hələ boşdur. İlk ərazini sən al!</p>'}</section>
+        <section class="card"><h3>📜 Son döyüşlər</h3>${D.events.length ? D.events.slice(0, 10).map((e) => `<div class="ev"><b>${e.won ? "Sən" : esc(short(e.name))}</b> ${e.from_name ? `“${esc(e.land)}” ərazisini <b>${e.lost ? "səndən" : esc(short(e.from_name)) + " əlindən"}</b> aldı${e.won ? "n" : ""} ⚔️` : `“${esc(e.land)}” ərazisini fəth etdi${e.won ? "n" : ""} 🚩`} <small>${ago(e.at)}</small></div>`).join("") : '<p class="muted">Hələ döyüş olmayıb.</p>'}</section>
+        ${D.classes.length ? `<section class="card"><h3>🏫 Siniflərin yarışı</h3><table class="rk">${D.classes.map((c, i) => `<tr><td>${["🥇", "🥈", "🥉"][i] || i + 1}</td><td>${esc(classLabel(c.class))}</td><td>${c.n} ərazi</td></tr>`).join("")}</table></section>` : ""}
+        <section class="card"><h3>Qaydalar</h3><p style="margin:0">Hər düzgün cavab 1 gücdür. Ərazi orada ən çox gücü olanındır, bərabərlikdə sahibində qalır. Eyni sual gündə bir dəfə sayılır. Hər ayın 1-də xəritə sıfırlanır və yeni mövsüm başlayır.</p></section></div>`;
+      app.querySelectorAll("[data-l]").forEach((g) => { const go = () => { sel = +g.dataset.l; draw(); document.getElementById("lp").scrollIntoView({ behavior: "smooth", block: "nearest" }); }; g.onclick = go; g.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
+      const b = document.getElementById("go"); if (b) b.onclick = battle;
+    }
+    async function battle(e) {
+      e.target.disabled = true; const { data, error } = await sb.rpc("world_battle", { p_city: sel });
+      if (error || !data.length) { e.target.disabled = false; return toast(error ? translateError(error) : "Bu ərazinin suallarını bu gün bitirmisən. Sabah davam et, ya da başqa əraziyə hücum et!", "err"); }
+      B = { qs: data.map((q) => ({ ...q, ord: q.opts.map((_, i) => i).sort(() => Math.random() - .5) })), i: 0, r: [], won: false, need: null, power: L().mine }; ask(); scrollTo(0, 0);
+    }
+    function ask() {
+      const q = B.qs[B.i], l = L(); if (!q) return end();
+      app.innerHTML = `<section class="card bt"><div class="top"><span>⚔️ <span lang="en">${esc(l.name)}</span></span><span>Gücün: ${B.power}</span></div><div class="dots">${B.qs.map((_, i) => `<i class="${B.r[i] === true ? "g" : B.r[i] === false ? "b" : ""}"></i>`).join("")}</div>
+        <p class="q" lang="en">${qHtml(q.text)}</p><div class="bo" lang="en">${q.ord.map((o, k) => `<button data-o="${o}"><b>${"ABCDE"[k]})</b> ${esc(q.opts[o])}</button>`).join("")}</div><div id="fx"></div><button class="btn btn-ghost btn-sm" id="quit" style="margin-top:14px">Döyüşdən çıx</button></section>`;
+      app.querySelectorAll("[data-o]").forEach((b) => b.onclick = () => ans(q, +b.dataset.o)); document.getElementById("quit").onclick = end;
+    }
+    async function ans(q, o) {
+      const bs = [...app.querySelectorAll("[data-o]")]; bs.forEach((b) => b.disabled = true);
+      const { data: r, error } = await sb.rpc("world_answer", { p_city: sel, p_qid: q.id, p_choice: o }); if (error) { toast(translateError(error), "err"); bs.forEach((b) => b.disabled = false); return; }
+      B.r[B.i] = r.ok; B.power = r.power; B.need = r.need; bs.forEach((b) => { if (+b.dataset.o === r.ans) b.className = "g"; else if (+b.dataset.o === o) b.className = "b"; });
+      if (r.won) { B.won = true; confetti(); }
+      document.getElementById("fx").innerHTML = `${r.won ? `<div class="cap">👑 “${esc(L().name)}” artıq sənindir!</div>` : ""}${r.expl ? `<div class="ex">${esc(r.expl)}</div>` : ""}<button class="btn btn-primary" id="nx" style="width:100%;margin-top:12px">${B.i + 1 < B.qs.length ? "Növbəti" : "Nəticə"}</button>`;
+      document.getElementById("nx").onclick = () => { B.i++; ask(); };
+    }
+    async function end() {
+      const b = B; B = null; await load(); const ok = b.r.filter(Boolean).length; if (!b.r.length) return;
+      toast(b.won ? `👑 Ərazi sənindir! ${ok}/${b.r.length} düzgün` : b.need > 0 ? `${ok}/${b.r.length} düzgün. Fəth üçün daha ${b.need} güc lazımdır` : `${ok}/${b.r.length} düzgün, müdafiən gücləndi 🛡️`, "ok");
+    }
+    addEventListener("keydown", (e) => { if (!B) return; const k = "abcde".indexOf(e.key.toLowerCase()); if (k >= 0) app.querySelectorAll("[data-o]:not(:disabled)")[k]?.click(); else if (e.key === "Enter") document.getElementById("nx")?.click(); });
+    async function start() {
+      if (!configured) return;
+      me = await getMyProfile().catch(() => null);
+      if (!me) { location.href = "login.html"; return; }
+      if (me.status !== "approved" && me.role !== "admin") { location.href = "portal.html"; return; }
+      startGuard({ me, page: "ümumi xəritə", onBlocked: () => location.reload() });
+      giftRibbon(document.getElementById("rib"), 0);
+      await load(); setInterval(() => { if (!B && !document.hidden) load(true); }, 25000);
+    }
+    start();
+  </script>
+  <script src="assets/js/newyear.js?v=1" defer></script>
+</body>
+</html>

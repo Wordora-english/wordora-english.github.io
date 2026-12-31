@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("wd_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
   <style>
+    .tabs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px; } .tabs2 a { text-align: center; padding: .6rem; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); text-decoration: none; font: 700 .96rem var(--display); } .tabs2 a.on { background: var(--indigo); color: #fff; border-color: var(--indigo); }
     .sea { border-radius: 22px; overflow: hidden; background: radial-gradient(circle at 50% 45%, #c9ebff, #7cc0ee 75%); border: 1px solid var(--line); } [data-theme="dark"] .sea { background: radial-gradient(circle at 50% 45%, #24457a, #0d1f42 78%); }
     .sea svg { display: block; width: 100%; height: auto; } .ct { cursor: pointer; } .ct path { stroke: #fff; stroke-width: 3; transition: filter .2s; } .ct:hover path, .ct.on path { filter: brightness(1.08) drop-shadow(0 3px 5px rgba(0,0,0,.3)); } .ct.on path { stroke: #0e1f3d; stroke-width: 4; } .ct:focus-visible { outline: none; } .ct:focus-visible path { stroke: #0e1f3d; }
     .ct text { font-family: var(--display); font-weight: 800; text-anchor: middle; fill: #0e1f3d; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: 5px; pointer-events: none; }
@@ -41,7 +42,7 @@
   <script type="module">
     import { sb, configured, getMyProfile, esc, toast, translateError, classLabel } from "./assets/js/app.js";
     import { startGuard } from "./assets/js/guard.js";
-    import { SHAPES } from "./assets/js/map-shapes.js";
+    import { SHAPES } from "./assets/js/map-shapes.js?v=2";
     import { giftRibbon, confetti } from "./assets/js/gift.js?v=2";
     const C = { noun: ["Noun Land", "İsim və artikl", "#ff8fa3"], pron: ["Pronounia", "Əvəzlik və miqdar", "#ffc266"], adj: ["Adjectiva", "Sifət və zərf", "#8fd68a"], tense: ["Tensetan", "Zamanlar", "#7db8f5"],
       verb: ["Verbia", "Feil", "#b79af5"], syntax: ["Syntaxia", "Mürəkkəb cümlə", "#f09cc4"], prep: ["Preposia", "Önlük və bağlayıcı", "#6fd3c5"], vocab: ["Vocabia", "Söz ehtiyatı", "#ffe07d"] };
@@ -64,7 +65,7 @@
     }
     function draw() {
       const n = D.cities.filter((c) => c.mine).length, all = n === D.cities.length, k = sel, cs = inC(k);
-      app.innerHTML = `<div class="m-top"><div><h1>🗺️ Wordora xəritəsi</h1><p>Ölkə qaydadır, şəhər mövzudur. Yaxşı bildiyin şəhərə bayrağın sancılır.</p></div><div class="m-sum">🚩 ${n}/${D.cities.length} <small>şəhər</small> · ${Object.keys(C).filter(won).length}/8 <small>ölkə</small></div></div>
+      app.innerHTML = `<nav class="tabs2"><a class="on" href="xerite.html" aria-current="page">🚩 Mənim xəritəm</a><a href="dunya.html">🌍 Ümumi xəritə</a></nav><div class="m-top"><div><h1>🗺️ Wordora xəritəsi</h1><p>Ölkə qaydadır, şəhər mövzudur. Yaxşı bildiyin şəhərə bayrağın sancılır.</p></div><div class="m-sum">🚩 ${n}/${D.cities.length} <small>şəhər</small> · ${Object.keys(C).filter(won).length}/8 <small>ölkə</small></div></div>
         ${all ? '<div class="card" style="text-align:center;margin-bottom:12px"><div style="font-size:2.6rem">👑</div><h2 style="margin:0">Xəritənin fatehi sənsən!</h2><p class="muted">Bütün ölkələri fəth etmisən. Gülnar müəlliməyə göstər!</p></div>' : ""}
         <div class="sea">${svg()}</div>
         <section class="card cp" id="cp"><h2>${C[k][0]} ${won(k) ? "👑" : ""}</h2><p class="muted" style="margin:0 0 8px">${C[k][1]}</p>
