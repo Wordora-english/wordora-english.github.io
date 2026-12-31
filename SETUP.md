@@ -118,6 +118,7 @@ Supabase → **SQL Editor** → **New query** → aşağıdakı faylları **ard�
 53. `supabase/57-visibility.sql` — Görünüş: baş admin istədiyi bölməni gizlədir, onu yalnız özü görür (Admin panel → 👑 Adminlər → 👁 Görünüş)
 54. `supabase/58-ask.sql` — ✉️ Sirli zərflər: şagirdlər bir-birinə temalı sual verir (nəzarət: `zerf-admin.html`)
 55. `supabase/59-anticheat.sql` — 🛡️ Xəritə oyunlarında hilə qoruması (54 və 56-dan SONRA; 53/54/38 təkrar işə salınsa, bu da təkrar işə salınmalıdır)
+56. `supabase/60-shadow-library.sql` — 🎬 Shadowing video kitabxanası (53-dən SONRA)
 
 Hər dəfə: GitHub-da faylı aç → **Copy raw file** → Supabase-ə yapışdır → **Run** → "Success".
 
