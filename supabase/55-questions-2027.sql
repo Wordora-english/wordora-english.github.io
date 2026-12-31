@@ -7,7 +7,7 @@ insert into public.daily_questions (code, topic, section, level, text, opts, ans
 select v.code, v.topic, v.section, v.level, v.text, v.opts, v.ans, v.expl, 'en',
        coalesce((select max(d.sort) from public.daily_questions d where d.topic = v.topic and d.section = v.section), 0)
 from (values
-('Y27-001','There is / there are','Əvəzlik (The Pronoun)','easy','___ a big clock on the wall of our classroom.','["They are", "There is", "There are", "There were", "It is"]'::jsonb,1,'Tək isim (a clock) → There is.'),
+('Y27-001','There is / there are','Əvəzlik (The Pronoun)','easy','___ a big clock on the wall of our classroom.','["They are", "There is", "There are", "There were", "There have been"]'::jsonb,1,'Tək isim (a clock) → There is.'),
 ('Y27-002','There is / there are','Əvəzlik (The Pronoun)','easy','___ any eggs in the fridge?','["Was there", "There are", "Is there", "Has there", "Are there"]'::jsonb,4,'Cəm isim (eggs), sual → Are there?'),
 ('Y27-003','There is / there are','Əvəzlik (The Pronoun)','easy','There ___ no milk left, so we drank black tea.','["have been", "was", "were", "is being", "are"]'::jsonb,1,'milk sayılmayandır → tək; keçmiş zaman → was.'),
 ('Y27-004','There is / there are','Əvəzlik (The Pronoun)','medium','There ___ a pen and two rulers on the desk now.','["were", "is", "have", "has", "are"]'::jsonb,1,'Fel ilk isimlə uzlaşır: a pen → is.'),
