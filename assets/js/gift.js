@@ -9,7 +9,7 @@ export async function giftOwners() {
   const { data } = await sb.rpc("ideas_info");
   return (data?.winners || []).slice(0, 3);
 }
-const css = `.gift-rib{position:relative;display:flex;align-items:center;gap:12px;padding:12px 16px 12px 14px;margin:0 0 14px;border-radius:16px;color:#3b2500;background:linear-gradient(100deg,#ffe9a8,#ffcf57 55%,#ffb84d);box-shadow:0 8px 22px rgba(245,180,0,.28);overflow:hidden;text-decoration:none}
+const css = `.gift-rib{position:relative;display:flex;align-items:center;gap:12px;padding:12px 16px 12px 14px;margin:0 0 14px;border-radius:16px;color:#3b2500!important;background:linear-gradient(100deg,#ffe9a8,#ffcf57 55%,#ffb84d);box-shadow:0 8px 22px rgba(245,180,0,.28);overflow:hidden;text-decoration:none}
 .gift-rib::before,.gift-rib::after{content:"";position:absolute;background:#d3263f;opacity:.9}
 .gift-rib::before{right:46px;top:0;bottom:0;width:11px}.gift-rib::after{right:0;left:0;bottom:0;height:4px}
 .gift-rib .g{font-size:1.9rem;line-height:1}.gift-rib .r{position:absolute;right:30px;top:50%;transform:translateY(-50%);font-size:1.9rem;z-index:1}

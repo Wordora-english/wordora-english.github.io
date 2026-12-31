@@ -40,7 +40,7 @@
   <script type="module">
     import { sb, configured, getMyProfile, esc, toast, translateError, classLabel } from "./assets/js/app.js";
     import { startGuard } from "./assets/js/guard.js";
-    import { giftRibbon, confetti } from "./assets/js/gift.js";
+    import { giftRibbon, confetti } from "./assets/js/gift.js?v=2";
     let me, D, T = null, timer = 0; const app = document.getElementById("app"), $ = (i) => document.getElementById(i);
     const NM = ["", "1-ci mərhələ: Seçim", "2-ci mərhələ: Yarımfinal", "3-cü mərhələ: Final"], MN = ["", 15, 12, 10], LG = { J: "Kiçik liqa (5–8-ci sinif)", S: "Böyük liqa (9–11-ci sinif, magistratura)" };
     const fd = (x) => { const d = new Date(new Date(x).getTime() + 144e5), h = d.toISOString().slice(11, 16); return `${d.getUTCDate()} ${["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"][d.getUTCMonth()]}, ${h}`; }, mm = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;

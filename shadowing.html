@@ -41,7 +41,7 @@
   <script type="module">
     import { sb, configured, getMyProfile, esc, toast, translateError, classLabel } from "./assets/js/app.js";
     import { startGuard } from "./assets/js/guard.js";
-    import { giftRibbon, confetti } from "./assets/js/gift.js";
+    import { giftRibbon, confetti } from "./assets/js/gift.js?v=2";
     let me, D, day, clip, P = null, reps = 0, loop = false, a = 0, tick = 0, rec = null, slow = 1, ended = false; const app = document.getElementById("app"), $ = (i) => document.getElementById(i);
     const LV = { A1: "başlanğıc", A2: "sadə", B1: "orta", B2: "çətin" };
     const ytReady = new Promise((ok) => { window.onYouTubeIframeAPIReady = ok; const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.append(s); });
@@ -77,7 +77,7 @@
     function stopLoop() { loop = false; const b = $("loop"); if (b) { b.classList.remove("on"); b.textContent = "🔁 Bu cümləni təkrarla"; } }
     async function player() {
       await ytReady; clearInterval(tick); try { P?.destroy?.(); } catch {} ended = false; let seen = 0, last = 0;
-      P = new YT.Player("yt", { videoId: clip.yt, host: "https://www.youtube-nocookie.com", playerVars: { start: clip.t0, end: clip.t1, cc_load_policy: 1, cc_lang_pref: "en", hl: "en", rel: 0, playsinline: 1, modestbranding: 1, iv_load_policy: 3 },
+      P = new YT.Player("yt", { videoId: clip.yt, playerVars: { start: clip.t0, end: clip.t1, cc_load_policy: 1, cc_lang_pref: "en", hl: "en", rel: 0, playsinline: 1, modestbranding: 1, iv_load_policy: 3 },
         events: { onReady: () => { last = clip.t0; }, onError: () => { const v = app.querySelector(".vid"); if (v) v.innerHTML = '<p style="color:#fff;padding:20px;text-align:center">Bu video hazırda açılmır. Başqa səviyyəni və ya əvvəlki kəsiti seç.</p>'; } } });
       const len = clip.t1 - clip.t0;
       tick = setInterval(() => {

@@ -41,7 +41,7 @@
   <script type="module">
     import { sb, configured, getMyProfile, esc, toast, translateError, classLabel } from "./assets/js/app.js";
     import { startGuard } from "./assets/js/guard.js";
-    import { GIFTS, giftOwners, confetti } from "./assets/js/gift.js";
+    import { GIFTS, giftOwners, confetti } from "./assets/js/gift.js?v=2";
     let me; const app = document.getElementById("app");
     const KEY = "wd_gift2027"; let opened = []; try { opened = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch {}
     const COL = [["#d3263f", "#8d1230", "#ffd978"], ["#12925c", "#0a5a3a", "#fff"], ["#3a32b5", "#1d1663", "#f6c85c"]];

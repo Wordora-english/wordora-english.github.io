@@ -753,5 +753,5 @@ body[data-group="mag"] .group-switch button.on { color: #8a5a00; }
 .goal-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #7b4fe0, #3a32b5); }
 .idea-card { background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(135deg, #f5b400, #7b4fe0, #3a32b5) border-box; }
 
-.gift-card { background: linear-gradient(100deg, #ffe9a8, #ffcf57 60%, #ffb84d) !important; color: #3b2500; border: 0; }
+.gift-card { background: linear-gradient(100deg, #ffe9a8, #ffcf57 60%, #ffb84d) !important; color: #3b2500 !important; border: 0; }
 .gift-card .muted { color: #6a4600; }
